@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Bill split</title>
+    </head>
+    <body>
+        <main>
+            <h1>Bill split</h1>
+            <p>Paid by {{ payer_name }}</p>
+            <dl>
+                <dt>Item subtotal</dt>
+                <dd>Rp{{ settlement.subtotal }}</dd>
+                <dt>Tax</dt>
+                <dd>Rp{{ settlement.tax }}</dd>
+                <dt>Service charge</dt>
+                <dd>Rp{{ settlement.service_charge }}</dd>
+                <dt>Discount</dt>
+                <dd>Rp{{ settlement.discount }}</dd>
+                <dt>Total</dt>
+                <dd>Rp{{ settlement.total }}</dd>
+            </dl>
+            <h2>People</h2>
+            {% for person in result_people %}
+            <section>
+                <h3>{{ person.name }}</h3>
+                <ul>
+                    {% for item in person.items %}
+                    <li>{{ item.name }}: Rp{{ item.amount }}</li>
+                    {% empty %}
+                    <li>No assigned items</li>
+                    {% endfor %}
+                </ul>
+                <dl>
+                    <dt>Item subtotal</dt>
+                    <dd>Rp{{ person.breakdown.item_subtotal }}</dd>
+                    <dt>Tax share</dt>
+                    <dd>Rp{{ person.breakdown.tax_share }}</dd>
+                    <dt>Service charge share</dt>
+                    <dd>Rp{{ person.breakdown.service_share }}</dd>
+                    <dt>Discount share</dt>
+                    <dd>Rp{{ person.breakdown.discount_share }}</dd>
+                    <dt>Final share</dt>
+                    <dd>Rp{{ person.breakdown.final_share }}</dd>
+                </dl>
+            </section>
+            {% endfor %}
+            <h2>Transfers</h2>
+            <ul>
+                {% for transfer in result_transfers %}
+                <li>{{ transfer.sender }} pays {{ transfer.recipient }} Rp{{ transfer.amount }}</li>
+                {% empty %}
+                <li>No transfers are needed.</li>
+                {% endfor %}
+            </ul>
+            <form method="post" action="{% url 'bills:edit' %}">
+                {% csrf_token %} {% for field in bill_form %}{{ field.as_hidden }}{% endfor %} {{ participants.management_form }}
+                {% for form in participants %}{% for field in form %}{{ field.as_hidden }}{% endfor %}{% endfor %} {{
+                items.management_form }} {% for form in items %}{% for field in form %}{{ field.as_hidden }}{% endfor %}{% endfor
+                %}
+                <button type="submit">Edit bill</button>
+            </form>
+            <p><a href="{% url 'bills:index' %}">Start a new bill</a></p>
+        </main>
+    </body>
+</html>
