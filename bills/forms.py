@@ -5,6 +5,8 @@ from uuid import uuid4
 
 from django import forms
 
+from .splitter import item_subtotal
+
 MAX_PARTICIPANTS = 12
 MAX_ITEMS = 40
 MAX_AMOUNT = 1_000_000_000
@@ -87,14 +89,22 @@ class ParticipantForm(forms.Form):
 class ItemForm(forms.Form):
     id = forms.RegexField(ID_PATTERN, max_length=64, widget=forms.HiddenInput)
     name = forms.CharField(max_length=100)
-    quantity = forms.CharField(max_length=30, required=False)
-    line_total = AmountField(max_length=24)
-    participant_ids = forms.MultipleChoiceField(label="Assigned participants")
+    quantity = forms.IntegerField(
+        required=False, initial=1, min_value=1, max_value=10_000
+    )
+    price = AmountField(label="Item price (per unit)", max_length=24)
+    participant_ids = forms.MultipleChoiceField(
+        label="Who shares this item?",
+        widget=forms.CheckboxSelectMultiple,
+    )
 
     def __init__(self, *args, choices=(), currency="IDR", **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["participant_ids"].choices = choices
-        self.fields["line_total"].currency = currency
+        self.fields["price"].currency = currency
+
+    def clean_quantity(self):
+        return self.cleaned_data["quantity"] or 1
 
     def clean_participant_ids(self):
         ids = self.cleaned_data["participant_ids"]
@@ -197,7 +207,7 @@ def confirm_bill(draft):
         "participants": participants.cleaned_data,
         "items": items.cleaned_data,
     }
-    subtotal = sum(item["line_total"] for item in bill["items"])
+    subtotal = sum(item_subtotal(item) for item in bill["items"])
     if not subtotal:
         bill_form.add_error(None, "Item subtotal must be positive.")
     if bill["discount"] > subtotal:

@@ -25,8 +25,8 @@
                         <span>For percent, enter up to 2 decimal places.</span>
                     </p>
                     <p>
-                        {{ bill_form.service_charge.label_tag }} {{ bill_form.service_charge }} {{ bill_form.service_charge.errors
-                        }}
+                        {{ bill_form.service_charge.label_tag }} {{ bill_form.service_charge }}
+                        <span>{{ bill_form.service_charge.errors }}</span>
                     </p>
                     <p>{{ bill_form.discount.label_tag }} {{ bill_form.discount }} {{ bill_form.discount.errors }}</p>
                     <p>IDR uses whole rupiah; other currencies use plain decimals with a dot.</p>
@@ -44,7 +44,7 @@
                 <fieldset data-formset="items" data-min="1" data-max="40">
                     <legend>Items (1–40)</legend>
                     {{ items.management_form }} {{ items.non_form_errors }}
-                    <p>Choose the participants who share each item; assignments do not apply to the whole bill.</p>
+                    <p>Enter the price per unit. Tick one or more names under “Who shares this item?” on each row.</p>
                     <div data-rows>
                         {% for form in items %}
                         <fieldset data-row>

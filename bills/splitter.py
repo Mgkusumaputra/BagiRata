@@ -38,11 +38,19 @@ def check_amount(amount):
         raise ValueError("Amounts must be nonnegative integers in minor units.")
 
 
-def split_item(line_total, ordered_ids):
-    check_amount(line_total)
+def item_subtotal(item):
+    price, quantity = item["price"], item["quantity"]
+    check_amount(price)
+    if type(quantity) is not int or quantity < 1:
+        raise ValueError("Item quantity must be a positive integer.")
+    return price * quantity
+
+
+def split_item(subtotal, ordered_ids):
+    check_amount(subtotal)
     if not ordered_ids or len(set(ordered_ids)) != len(ordered_ids):
         raise ValueError("An item needs at least one unique assignee.")
-    share, extra = divmod(line_total, len(ordered_ids))
+    share, extra = divmod(subtotal, len(ordered_ids))
     return {
         person_id: share + (position < extra)
         for position, person_id in enumerate(ordered_ids)
@@ -95,10 +103,11 @@ def calculate_bill(bill):
         ordered_ids = [
             person_id for person_id in participant_ids if person_id in assigned
         ]
-        shares = split_item(item["line_total"], ordered_ids)
-        if sum(shares.values()) != item["line_total"]:
+        row_subtotal = item_subtotal(item)
+        shares = split_item(row_subtotal, ordered_ids)
+        if sum(shares.values()) != row_subtotal:
             raise ValueError("Item allocation does not reconcile.")
-        subtotal += item["line_total"]
+        subtotal += row_subtotal
         for person_id, amount in shares.items():
             item_shares[person_id][item["id"]] = amount
 

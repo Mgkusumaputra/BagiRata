@@ -2,7 +2,7 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .forms import build_draft, confirm_bill, participant_rows
+from .forms import CURRENCY_PLACES, build_draft, confirm_bill, participant_rows
 from .splitter import calculate_bill
 
 
@@ -30,6 +30,14 @@ def edit(request):
     return render(request, "bills/harness/editor.html", draft)
 
 
+def format_money(amount, currency):
+    places = CURRENCY_PLACES[currency]
+    if not places:
+        return "Rp" + f"{amount:,}".replace(",", ".")
+    whole, fraction = divmod(amount, 10**places)
+    return f"{currency} {whole:,}.{fraction:0{places}d}"
+
+
 @require_POST
 @never_cache
 def calculate(request):
@@ -46,14 +54,30 @@ def calculate(request):
         )
         return render(request, "bills/harness/editor.html", draft)
 
+    currency = bill["currency"]
+
+    def display(amount):
+        return format_money(amount, currency)
+
     names = {person["id"]: person["name"] for person in bill["participants"]}
     item_names = {item["id"]: item["name"] for item in bill["items"]}
     people = [
         {
             "name": names[person.participant_id],
             "breakdown": person,
+            "display": {
+                "item_subtotal": display(person.item_subtotal),
+                "tax_share": display(person.tax_share),
+                "service_share": display(person.service_share),
+                "discount_share": display(person.discount_share),
+                "final_share": display(person.final_share),
+            },
             "items": [
-                {"name": item_names[item_id], "amount": amount}
+                {
+                    "name": item_names[item_id],
+                    "amount": amount,
+                    "display_amount": display(amount),
+                }
                 for item_id, amount in person.item_shares.items()
             ],
         }
@@ -64,6 +88,7 @@ def calculate(request):
             "sender": names[transfer.from_participant_id],
             "recipient": names[transfer.to_participant_id],
             "amount": transfer.amount,
+            "display_amount": display(transfer.amount),
         }
         for transfer in settlement.transfers
     ]
@@ -72,8 +97,24 @@ def calculate(request):
         "bills/harness/result.html",
         {
             **draft,
-            "currency": bill["currency"],
+            "currency": currency,
             "settlement": settlement,
+            "display_totals": {
+                "subtotal": display(settlement.subtotal),
+                "tax": display(settlement.tax),
+                "service_charge": display(settlement.service_charge),
+                "discount": display(settlement.discount),
+                "total": display(settlement.total),
+            },
+            "draft_fields": [
+                field
+                for form in (
+                    draft["bill_form"],
+                    *draft["participants"],
+                    *draft["items"],
+                )
+                for field in form
+            ],
             "payer_name": names[settlement.payer_id],
             "result_people": people,
             "result_transfers": transfers,
