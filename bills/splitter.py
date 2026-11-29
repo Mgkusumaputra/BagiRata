@@ -1,4 +1,4 @@
-"""Calculate a settlement from an already confirmed bill, in integer IDR."""
+"""Calculate a settlement from a confirmed bill, in integer minor units."""
 
 from dataclasses import dataclass
 
@@ -35,7 +35,7 @@ class Settlement:
 
 def check_amount(amount):
     if type(amount) is not int or amount < 0:
-        raise ValueError("Amounts must be nonnegative integer rupiah.")
+        raise ValueError("Amounts must be nonnegative integers in minor units.")
 
 
 def split_item(line_total, ordered_ids):
@@ -108,12 +108,6 @@ def calculate_bill(bill):
     if subtotal <= 0 or discount > subtotal:
         raise ValueError("Invalid subtotal or discount.")
     total = subtotal + tax + service - discount
-    for field, computed in (("printed_subtotal", subtotal), ("printed_total", total)):
-        printed = bill.get(field)
-        if printed is not None:
-            check_amount(printed)
-            if printed != computed:
-                raise ValueError("Printed amount does not reconcile.")
 
     subtotals = {
         person_id: sum(shares.values()) for person_id, shares in item_shares.items()

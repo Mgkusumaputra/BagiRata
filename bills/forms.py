@@ -8,37 +8,75 @@ from django import forms
 MAX_PARTICIPANTS = 12
 MAX_ITEMS = 40
 MAX_AMOUNT = 1_000_000_000
-MAX_TOTAL = 42_000_000_000
+CURRENCY_PLACES = {"IDR": 0, "USD": 2, "EUR": 2, "SGD": 2}
 ID_PATTERN = r"\A[A-Za-z0-9_-]+\Z"
 IDR_PATTERN = re.compile(r"(?:Rp ?)?(?:[0-9]+|[0-9]{1,3}(?:\.[0-9]{3})+)")
 
 
-class RupiahField(forms.CharField):
-    def __init__(self, *, limit=MAX_AMOUNT, **kwargs):
-        super().__init__(**kwargs)
-        self.limit = limit
+DECIMAL_PATTERN = re.compile(r"([0-9]+)(?:\.([0-9]{1,2}))?")
 
-    def to_python(self, value):
-        text = super().to_python(value)
-        if not text:
-            return None
-        if len(text) > 24 or not IDR_PATTERN.fullmatch(text):
+
+def parse_amount(text, currency):
+    if currency == "IDR":
+        if not IDR_PATTERN.fullmatch(text):
             raise forms.ValidationError("Enter whole rupiah, e.g. 16000 or Rp16.000.")
-        amount = int(text.removeprefix("Rp").strip().replace(".", ""))
-        if amount > self.limit:
-            raise forms.ValidationError(
-                f"Enter at most Rp{self.limit:,}.".replace(",", ".")
-            )
+        return int(text.removeprefix("Rp").strip().replace(".", ""))
+    return parse_hundredths(text, "Enter an amount like 10 or 10.50, without grouping.")
+
+
+def parse_hundredths(text, error):
+    match = DECIMAL_PATTERN.fullmatch(text)
+    if not match:
+        raise forms.ValidationError(error)
+    whole, fraction = match.groups()
+    return int(whole) * 100 + int((fraction or "").ljust(2, "0"))
+
+
+class AmountField(forms.CharField):
+    def clean(self, value):
+        text = super().clean(value)
+        if not text:
+            return 0
+        amount = parse_amount(text, self.currency)
+        if amount > MAX_AMOUNT * 10 ** CURRENCY_PLACES[self.currency]:
+            raise forms.ValidationError("Enter at most 1 billion currency units.")
         return amount
 
 
 class BillForm(forms.Form):
     payer_id = forms.ChoiceField(label="Payer")
-    tax = RupiahField(initial=0)
-    service_charge = RupiahField(initial=0)
-    discount = RupiahField(initial=0)
-    printed_subtotal = RupiahField(required=False, limit=MAX_TOTAL)
-    printed_total = RupiahField(required=False, limit=MAX_TOTAL)
+    currency = forms.ChoiceField(
+        choices=[(code, code) for code in CURRENCY_PLACES], initial="IDR"
+    )
+    tax_mode = forms.ChoiceField(
+        choices=[("fixed", "Fixed amount"), ("percent", "Percentage")], initial="fixed"
+    )
+    tax = forms.CharField(initial="0", max_length=24, label="Tax amount or percentage")
+    service_charge = AmountField(required=False, max_length=24)
+    discount = AmountField(required=False, max_length=24)
+
+    def __init__(self, *args, currency="IDR", **kwargs):
+        super().__init__(*args, **kwargs)
+        for name in ("service_charge", "discount"):
+            self.fields[name].currency = currency
+
+    def clean_tax(self):
+        tax = self.cleaned_data["tax"]
+        mode = self.cleaned_data.get("tax_mode")
+        currency = self.cleaned_data.get("currency")
+        if mode is None or currency is None:
+            return tax
+        if mode == "percent":
+            rate = parse_hundredths(
+                tax, "Enter a percentage like 11 or 7.50, without %."
+            )
+            if rate > 10_000:
+                raise forms.ValidationError("Percentage tax cannot exceed 100%.")
+            return rate
+        amount = parse_amount(tax, currency)
+        if amount > MAX_AMOUNT * 10 ** CURRENCY_PLACES[currency]:
+            raise forms.ValidationError("Enter at most 1 billion currency units.")
+        return amount
 
 
 class ParticipantForm(forms.Form):
@@ -50,12 +88,13 @@ class ItemForm(forms.Form):
     id = forms.RegexField(ID_PATTERN, max_length=64, widget=forms.HiddenInput)
     name = forms.CharField(max_length=100)
     quantity = forms.CharField(max_length=30, required=False)
-    line_total = RupiahField()
+    line_total = AmountField(max_length=24)
     participant_ids = forms.MultipleChoiceField(label="Assigned participants")
 
-    def __init__(self, *args, choices=(), **kwargs):
+    def __init__(self, *args, choices=(), currency="IDR", **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["participant_ids"].choices = choices
+        self.fields["line_total"].currency = currency
 
     def clean_participant_ids(self):
         ids = self.cleaned_data["participant_ids"]
@@ -114,26 +153,36 @@ ItemRows = forms.formset_factory(
 )
 
 
-def build_draft(data=None):
+def participant_rows(data=None):
     participants = ParticipantRows(data, prefix="participants")
-    bill_form = BillForm(data)
     if data is None:
-        items = ItemRows(prefix="items")
-        for row in (*participants.forms, *items.forms):
+        for row in participants:
             row.initial["id"] = str(uuid4())
-        return {"bill_form": bill_form, "participants": participants, "items": items}
+    return participants
+
+
+def build_draft(participants, data=None):
+    currency = data.get("currency", "IDR") if data is not None else "IDR"
+    if currency not in CURRENCY_PLACES:
+        currency = "IDR"
+    bill_form = BillForm(data, currency=currency)
 
     # Only bounded draft rows can supply labels and choice IDs. Validation still checks every row.
     choices = {}
     for row in participants.forms:
-        row_id = row["id"].value() or ""
+        row_id = (row["id"].value() or "").strip()
         if len(row_id) <= 64 and re.fullmatch(ID_PATTERN, row_id):
             label = (row["name"].value() or "").strip()[:100]
             choices[row_id] = label or f"Participant {len(choices) + 1}"
     bill_form.fields["payer_id"].choices = [("", "Choose payer"), *choices.items()]
     items = ItemRows(
-        data, prefix="items", form_kwargs={"choices": list(choices.items())}
+        data,
+        prefix="items",
+        form_kwargs={"choices": list(choices.items()), "currency": currency},
     )
+    if data is None:
+        for row in items:
+            row.initial["id"] = str(uuid4())
     return {"bill_form": bill_form, "participants": participants, "items": items}
 
 
@@ -153,13 +202,7 @@ def confirm_bill(draft):
         bill_form.add_error(None, "Item subtotal must be positive.")
     if bill["discount"] > subtotal:
         bill_form.add_error("discount", "Discount cannot exceed the item subtotal.")
-    total = subtotal + bill["tax"] + bill["service_charge"] - bill["discount"]
-    for field, computed in (("printed_subtotal", subtotal), ("printed_total", total)):
-        printed = bill[field]
-        if printed is not None and printed != computed:
-            bill_form.add_error(
-                field,
-                f"Printed: {printed} IDR; computed: {computed} IDR; "
-                f"difference (computed minus printed): {computed - printed:+d} IDR.",
-            )
+    if bill.pop("tax_mode") == "percent":
+        # The rate is in hundredths of a percent; round half up in minor units.
+        bill["tax"] = (subtotal * bill["tax"] + 5_000) // 10_000
     return None if bill_form.errors else bill

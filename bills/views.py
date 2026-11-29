@@ -1,9 +1,8 @@
-from django.http import QueryDict
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
-from django.views.decorators.http import require_GET, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .forms import build_draft, confirm_bill
+from .forms import build_draft, confirm_bill, participant_rows
 from .splitter import calculate_bill
 
 
@@ -12,50 +11,29 @@ def index(request):
     return render(request, "bills/harness/index.html")
 
 
-@require_GET
+@require_http_methods(["GET", "POST"])
 @never_cache
 def manual(request):
-    return render(request, "bills/harness/editor.html", build_draft())
+    participants = participant_rows(request.POST if request.method == "POST" else None)
+    if participants.is_valid():
+        return render(request, "bills/harness/editor.html", build_draft(participants))
+    return render(
+        request, "bills/harness/participants.html", {"participants": participants}
+    )
 
 
 @require_POST
 @never_cache
 def edit(request):
-    draft = build_draft(request.POST)
+    draft = build_draft(participant_rows(request.POST), request.POST)
     confirm_bill(draft)
     return render(request, "bills/harness/editor.html", draft)
-
-
-def confirmed_draft(bill):
-    """Serialize the normalized bill, not settlement values, for the edit POST."""
-    data = QueryDict(mutable=True)
-    for field in (
-        "payer_id",
-        "tax",
-        "service_charge",
-        "discount",
-        "printed_subtotal",
-        "printed_total",
-    ):
-        data[field] = "" if bill[field] is None else str(bill[field])
-    for prefix in ("participants", "items"):
-        rows = bill[prefix]
-        data[f"{prefix}-TOTAL_FORMS"] = str(len(rows))
-        data[f"{prefix}-INITIAL_FORMS"] = "0"
-        for index, row in enumerate(rows):
-            for field, value in row.items():
-                name = f"{prefix}-{index}-{field}"
-                if field == "participant_ids":
-                    data.setlist(name, value)
-                else:
-                    data[name] = str(value)
-    return build_draft(data)
 
 
 @require_POST
 @never_cache
 def calculate(request):
-    draft = build_draft(request.POST)
+    draft = build_draft(participant_rows(request.POST), request.POST)
     bill = confirm_bill(draft)
     if bill is None:
         return render(request, "bills/harness/editor.html", draft)
@@ -93,7 +71,8 @@ def calculate(request):
         request,
         "bills/harness/result.html",
         {
-            **confirmed_draft(bill),
+            **draft,
+            "currency": bill["currency"],
             "settlement": settlement,
             "payer_name": names[settlement.payer_id],
             "result_people": people,

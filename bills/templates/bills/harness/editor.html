@@ -7,28 +7,44 @@
     <body>
         <main>
             <h1>Enter bill details</h1>
+            {% if not participants.is_valid %}
+            <p>
+                There are participant errors. <a href="{% url 'bills:manual' %}">Start over</a> to edit the participant list
+                before entering items.
+            </p>
+            {% endif %}
             <form method="post" action="{% url 'bills:calculate' %}">
-                {% csrf_token %} {{ bill_form.as_p }}
-                <fieldset data-formset="participants" data-max="12">
-                    <legend>Participants (2–12)</legend>
-                    {{ participants.management_form }} {{ participants.non_form_errors }}
-                    <div data-rows>
-                        {% for form in participants %}
-                        <fieldset data-row>
-                            <legend>Participant</legend>
-                            {{ form.as_p }}
-                            <button type="button" data-remove>Remove participant</button>
-                        </fieldset>
-                        {% endfor %}
-                    </div>
-                    <button type="button" data-add>Add participant</button>
-                    <template data-empty-form>{{ participants.empty_form.as_p }}</template>
+                {% csrf_token %} {{ bill_form.non_field_errors }}
+                <fieldset>
+                    <legend>Bill details</legend>
+                    <p>{{ bill_form.payer_id.label_tag }} {{ bill_form.payer_id }} {{ bill_form.payer_id.errors }}</p>
+                    <p>{{ bill_form.currency.label_tag }} {{ bill_form.currency }} {{ bill_form.currency.errors }}</p>
+                    <p>{{ bill_form.tax_mode.label_tag }} {{ bill_form.tax_mode }} {{ bill_form.tax_mode.errors }}</p>
+                    <p>
+                        {{ bill_form.tax.label_tag }} {{ bill_form.tax }} {{ bill_form.tax.errors }}
+                        <span>For percent, enter up to 2 decimal places.</span>
+                    </p>
+                    <p>
+                        {{ bill_form.service_charge.label_tag }} {{ bill_form.service_charge }} {{ bill_form.service_charge.errors
+                        }}
+                    </p>
+                    <p>{{ bill_form.discount.label_tag }} {{ bill_form.discount }} {{ bill_form.discount.errors }}</p>
+                    <p>IDR uses whole rupiah; other currencies use plain decimals with a dot.</p>
                 </fieldset>
-
-                <fieldset data-formset="items" data-max="40">
+                <fieldset>
+                    <legend>Participants</legend>
+                    {{ participants.management_form }} {{ participants.non_form_errors }} {% for form in participants %}
+                    <div>
+                        {{ form.id }} {{ form.name.as_hidden }}
+                        <span>{{ form.name.value }}</span>
+                        {{ form.id.errors }} {{ form.name.errors }}
+                    </div>
+                    {% endfor %}
+                </fieldset>
+                <fieldset data-formset="items" data-min="1" data-max="40">
                     <legend>Items (1–40)</legend>
                     {{ items.management_form }} {{ items.non_form_errors }}
-                    <p>Select every participant who shares each item.</p>
+                    <p>Choose the participants who share each item; assignments do not apply to the whole bill.</p>
                     <div data-rows>
                         {% for form in items %}
                         <fieldset data-row>
@@ -41,7 +57,6 @@
                     <button type="button" data-add>Add item</button>
                     <template data-empty-form>{{ items.empty_form.as_p }}</template>
                 </fieldset>
-
                 <button type="submit">Calculate split</button>
             </form>
             <p><a href="{% url 'bills:index' %}">Start a new bill</a></p>

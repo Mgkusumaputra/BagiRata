@@ -1,0 +1,35 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <title>Set participants</title>
+    </head>
+    <body>
+        <main>
+            <h1>Set participants</h1>
+            <p>Add 2–12 participants before entering the bill.</p>
+            <form method="post" action="{% url 'bills:manual' %}">
+                {% csrf_token %}
+                <fieldset data-formset="participants" data-min="2" data-max="12">
+                    <legend>Participants</legend>
+                    {{ participants.management_form }} {{ participants.non_form_errors }}
+                    <div data-rows>
+                        {% for form in participants %}
+                        <fieldset data-row>
+                            <legend>Participant</legend>
+                            {{ form.as_p }}
+                            <button type="button" data-remove>Remove participant</button>
+                        </fieldset>
+                        {% endfor %}
+                    </div>
+                    <button type="button" data-add>Add participant</button>
+                    <template data-empty-form>{{ participants.empty_form.as_p }}</template>
+                </fieldset>
+                <button type="submit">Continue to bill</button>
+            </form>
+            <p><a href="{% url 'bills:index' %}">Start over</a></p>
+        </main>
+        <script src="{% static 'bills/harness/editor.js' %}" defer></script>
+    </body>
+</html>
