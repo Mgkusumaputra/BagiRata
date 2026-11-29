@@ -23,22 +23,28 @@ NEEDS_REVIEW_SALT = "bills.scan-review"
 
 def scan_config():
     if os.environ.get("RECEIPT_SCAN_ENABLED") != "1":
-        return None
+        return None, None
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     model = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
     timeout = os.environ.get("RECEIPT_TIMEOUT_SECONDS", "12")
+    if not api_key:
+        return (
+            None,
+            "Receipt scanning is enabled, but GEMINI_API_KEY is missing or blank.",
+        )
+    if not model:
+        return None, "Receipt scanning is enabled, but GEMINI_MODEL is blank."
     if not (
-        api_key
-        and model
-        and timeout.isascii()
+        timeout.isascii()
         and timeout.isdecimal()
         and len(timeout) <= 2
+        and 1 <= int(timeout) <= 60
     ):
-        return None
-    seconds = int(timeout)
-    if not 1 <= seconds <= 60:
-        return None
-    return {"api_key": api_key, "model": model, "timeout_seconds": seconds}
+        return (
+            None,
+            "Receipt scanning requires RECEIPT_TIMEOUT_SECONDS to be a whole number from 1 to 60.",
+        )
+    return {"api_key": api_key, "model": model, "timeout_seconds": int(timeout)}, None
 
 
 class ScanReviewForm(forms.Form):
@@ -140,11 +146,11 @@ def read_upload(request):
             request, "bills/harness/participants.html", {"participants": participants}
         )
 
-    config = scan_config()
+    config, setup_error = scan_config()
     try:
         if config is None:
             raise ReceiptReadError(
-                "Receipt scanning is disabled. Enter the bill manually."
+                setup_error or "Receipt scanning is disabled. Enter the bill manually."
             )
         data, mime_type = validated_image(request.FILES)
         scan = read_receipt(data, mime_type, **config)

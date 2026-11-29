@@ -17,10 +17,11 @@ def index(request):
 def manual(request):
     participants = participant_rows(request.POST if request.method == "POST" else None)
     if participants.is_valid():
+        config, setup_error = scan_config()
         return render(
             request,
             "bills/harness/editor.html",
-            scan_editor(participants, scan_config()),
+            scan_editor(participants, config, error=setup_error),
         )
     return render(
         request, "bills/harness/participants.html", {"participants": participants}
