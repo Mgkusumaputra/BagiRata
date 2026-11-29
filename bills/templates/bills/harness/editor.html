@@ -39,10 +39,10 @@
                 <fieldset>
                     <legend>Bill details</legend>
                     {% if scan_form %}
-                    <p>
-                        Review every scanned value. Fill missing information before calculating; enter 0 explicitly when an
-                        adjustment is absent.
-                    </p>
+                    <h2>Receipt values filled in</h2>
+                    <p>Check the prices and quantities below and correct any blanks or mistakes.</p>
+                    <p>Choose the payer and tick who shares each item. Confirm your review, then click Calculate split.</p>
+                    <p>Enter 0 for an unresolved adjustment only if you confirm it was not charged separately.</p>
                     {{ scan_form.as_p }} {% if scan_comparisons %}
                     <h2>Printed and computed totals</h2>
                     <ul>
