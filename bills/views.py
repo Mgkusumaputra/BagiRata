@@ -2,7 +2,8 @@ from django.shortcuts import render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .forms import CURRENCY_PLACES, build_draft, confirm_bill, participant_rows
+from .forms import CURRENCY_PLACES, confirm_bill, participant_rows
+from .scan_views import editor_from_post, scan_comparisons, scan_config, scan_editor
 from .splitter import calculate_bill
 
 
@@ -16,7 +17,11 @@ def index(request):
 def manual(request):
     participants = participant_rows(request.POST if request.method == "POST" else None)
     if participants.is_valid():
-        return render(request, "bills/harness/editor.html", build_draft(participants))
+        return render(
+            request,
+            "bills/harness/editor.html",
+            scan_editor(participants, scan_config()),
+        )
     return render(
         request, "bills/harness/participants.html", {"participants": participants}
     )
@@ -25,7 +30,7 @@ def manual(request):
 @require_POST
 @never_cache
 def edit(request):
-    draft = build_draft(participant_rows(request.POST), request.POST)
+    draft = editor_from_post(request.POST, require_review=False)
     confirm_bill(draft)
     return render(request, "bills/harness/editor.html", draft)
 
@@ -41,9 +46,10 @@ def format_money(amount, currency):
 @require_POST
 @never_cache
 def calculate(request):
-    draft = build_draft(participant_rows(request.POST), request.POST)
+    draft = editor_from_post(request.POST)
     bill = confirm_bill(draft)
-    if bill is None:
+    scan_form = draft.get("scan_form")
+    if bill is None or (scan_form is not None and not scan_form.is_valid()):
         return render(request, "bills/harness/editor.html", draft)
 
     try:
@@ -53,6 +59,11 @@ def calculate(request):
             None, "Could not reconcile the settlement. Check the bill and try again."
         )
         return render(request, "bills/harness/editor.html", draft)
+
+    if scan_form is not None:
+        draft["scan_comparisons"] = scan_comparisons(
+            scan_form.printed_amounts, settlement
+        )
 
     currency = bill["currency"]
 

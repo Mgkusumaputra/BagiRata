@@ -12,11 +12,48 @@
                 There are participant errors. <a href="{% url 'bills:manual' %}">Start over</a> to edit the participant list
                 before entering items.
             </p>
+            {% endif %} {% if scan_error %}
+            <p>{{ scan_error }}</p>
+            {% endif %} {% if scan_available %}
+            <form method="post" action="{% url 'bills:scan' %}" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div>{{ participants.management_form }}</div>
+                {% for form in participants %}
+                <div>{{ form.id }} {{ form.name.as_hidden }}</div>
+                {% endfor %}
+                <fieldset>
+                    <legend>Optional receipt scan</legend>
+                    <p>
+                        Your receipt image will be sent to Google Gemini for extraction. Use a redacted or synthetic receipt;
+                        avoid uploading personal information.
+                    </p>
+                    <p>Upload one IDR receipt as a JPG or PNG, up to 5 MiB and 20 megapixels.</p>
+                    <label for="id_receipt">Receipt image</label>
+                    <input type="file" name="receipt" id="id_receipt" accept="image/jpeg,image/png" required />
+                </fieldset>
+                <button type="submit">Scan receipt</button>
+            </form>
             {% endif %}
             <form method="post" action="{% url 'bills:calculate' %}">
                 {% csrf_token %} {{ bill_form.non_field_errors }}
                 <fieldset>
                     <legend>Bill details</legend>
+                    {% if scan_form %}
+                    <p>
+                        Review every scanned value. Fill missing information before calculating; enter 0 explicitly when an
+                        adjustment is absent.
+                    </p>
+                    {{ scan_form.as_p }} {% if scan_comparisons %}
+                    <h2>Printed and computed totals</h2>
+                    <ul>
+                        {% for comparison in scan_comparisons %}
+                        <li>
+                            {{ comparison.label }}: printed {{ comparison.printed }}.
+                            <span>Computed after calculation.</span>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %} {% endif %}
                     <p>{{ bill_form.payer_id.label_tag }} {{ bill_form.payer_id }} {{ bill_form.payer_id.errors }}</p>
                     <p>{{ bill_form.currency.label_tag }} {{ bill_form.currency }} {{ bill_form.currency.errors }}</p>
                     <p>{{ bill_form.tax_mode.label_tag }} {{ bill_form.tax_mode }} {{ bill_form.tax_mode.errors }}</p>

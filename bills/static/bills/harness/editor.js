@@ -1,4 +1,15 @@
 (() => {
+  const upload = document.querySelector('form[enctype="multipart/form-data"]');
+  if (upload) {
+    const button = upload.querySelector('button[type="submit"]');
+    upload.addEventListener("submit", () => {
+      button.disabled = true;
+    });
+    window.addEventListener("pageshow", () => {
+      button.disabled = false;
+    });
+  }
+
   document.querySelectorAll("[data-formset]").forEach((group) => {
     const prefix = group.dataset.formset;
     const rowContainer = group.querySelector("[data-rows]");

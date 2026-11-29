@@ -9,6 +9,7 @@ from .splitter import item_subtotal
 
 MAX_PARTICIPANTS = 12
 MAX_ITEMS = 40
+MAX_QUANTITY = 10_000
 MAX_AMOUNT = 1_000_000_000
 CURRENCY_PLACES = {"IDR": 0, "USD": 2, "EUR": 2, "SGD": 2}
 ID_PATTERN = r"\A[A-Za-z0-9_-]+\Z"
@@ -57,10 +58,13 @@ class BillForm(forms.Form):
     service_charge = AmountField(required=False, max_length=24)
     discount = AmountField(required=False, max_length=24)
 
-    def __init__(self, *args, currency="IDR", **kwargs):
+    def __init__(self, *args, currency="IDR", scan_review=False, **kwargs):
         super().__init__(*args, **kwargs)
+        if scan_review:
+            self.fields["currency"].choices = [("IDR", "IDR")]
         for name in ("service_charge", "discount"):
             self.fields[name].currency = currency
+            self.fields[name].required = scan_review
 
     def clean_tax(self):
         tax = self.cleaned_data["tax"]
@@ -90,7 +94,7 @@ class ItemForm(forms.Form):
     id = forms.RegexField(ID_PATTERN, max_length=64, widget=forms.HiddenInput)
     name = forms.CharField(max_length=100)
     quantity = forms.IntegerField(
-        required=False, initial=1, min_value=1, max_value=10_000
+        required=False, initial=1, min_value=1, max_value=MAX_QUANTITY
     )
     price = AmountField(label="Item price (per unit)", max_length=24)
     participant_ids = forms.MultipleChoiceField(
@@ -98,10 +102,11 @@ class ItemForm(forms.Form):
         widget=forms.CheckboxSelectMultiple,
     )
 
-    def __init__(self, *args, choices=(), currency="IDR", **kwargs):
+    def __init__(self, *args, choices=(), currency="IDR", scan_review=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["participant_ids"].choices = choices
         self.fields["price"].currency = currency
+        self.fields["quantity"].required = scan_review
 
     def clean_quantity(self):
         return self.cleaned_data["quantity"] or 1
@@ -171,11 +176,16 @@ def participant_rows(data=None):
     return participants
 
 
-def build_draft(participants, data=None):
+def build_draft(participants, data=None, *, scan_review=False, scan=None):
     currency = data.get("currency", "IDR") if data is not None else "IDR"
     if currency not in CURRENCY_PLACES:
         currency = "IDR"
-    bill_form = BillForm(data, currency=currency)
+    bill_form = BillForm(
+        data,
+        currency=currency,
+        scan_review=scan_review,
+        initial=scan.adjustments if scan is not None else None,
+    )
 
     # Only bounded draft rows can supply labels and choice IDs. Validation still checks every row.
     choices = {}
@@ -188,9 +198,17 @@ def build_draft(participants, data=None):
     items = ItemRows(
         data,
         prefix="items",
-        form_kwargs={"choices": list(choices.items()), "currency": currency},
+        form_kwargs={
+            "choices": list(choices.items()),
+            "currency": currency,
+            "scan_review": scan_review,
+        },
     )
     if data is None:
+        if scan is not None:
+            items.min_num = len(scan.items)
+            for row, values in zip(items, scan.items):
+                row.initial.update(values)
         for row in items:
             row.initial["id"] = str(uuid4())
     return {"bill_form": bill_form, "participants": participants, "items": items}

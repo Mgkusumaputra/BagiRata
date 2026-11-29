@@ -1,70 +1,86 @@
 <!doctype html>
 <html lang="en">
-<head>
-    <meta charset="utf-8">
-    <title>Bill split</title>
-</head>
-<body>
-    <main>
-        <h1>Bill split</h1>
-        <p>Paid by {{ payer_name }}</p>
-        <dl>
-            <dt>Item subtotal</dt>
-            <dd>{{ display_totals.subtotal }}</dd>
-            <dt>Tax</dt>
-            <dd>{{ display_totals.tax }}</dd>
-            <dt>Service charge</dt>
-            <dd>{{ display_totals.service_charge }}</dd>
-            <dt>Discount</dt>
-            <dd>{{ display_totals.discount }}</dd>
-            <dt>Total</dt>
-            <dd>{{ display_totals.total }}</dd>
-        </dl>
-        <h2>People</h2>
-        {% for person in result_people %}
-        <section>
-            <h3>{{ person.name }}</h3>
-            <ul>
-                {% for item in person.items %}
-                <li>{{ item.name }}: {{ item.display_amount }}</li>
-                {% empty %}
-                <li>No assigned items</li>
-                {% endfor %}
-            </ul>
+    <head>
+        <meta charset="utf-8" />
+        <title>Bill split</title>
+    </head>
+    <body>
+        <main>
+            <h1>Bill split</h1>
+            <p>Paid by {{ payer_name }}</p>
             <dl>
                 <dt>Item subtotal</dt>
-                <dd>{{ person.display.item_subtotal }}</dd>
-                <dt>Tax share</dt>
-                <dd>{{ person.display.tax_share }}</dd>
-                <dt>Service charge share</dt>
-                <dd>{{ person.display.service_share }}</dd>
-                <dt>Discount share</dt>
-                <dd>{{ person.display.discount_share }}</dd>
-                <dt>Final share</dt>
-                <dd>{{ person.display.final_share }}</dd>
+                <dd>{{ display_totals.subtotal }}</dd>
+                <dt>Tax</dt>
+                <dd>{{ display_totals.tax }}</dd>
+                <dt>Service charge</dt>
+                <dd>{{ display_totals.service_charge }}</dd>
+                <dt>Discount</dt>
+                <dd>{{ display_totals.discount }}</dd>
+                <dt>Total</dt>
+                <dd>{{ display_totals.total }}</dd>
             </dl>
-        </section>
-        {% endfor %}
-        <h2>Transfers</h2>
-        <ul>
-            {% for transfer in result_transfers %}
-            <li>{{ transfer.sender }} pays {{ transfer.recipient }} {{ transfer.display_amount }}</li>
-            {% empty %}
-            <li>No transfers are needed.</li>
-            {% endfor %}
-        </ul>
-        <form method="post" action="{% url 'bills:edit' %}">
-            <div>{% csrf_token %}</div>
-            <div>{{ participants.management_form }}</div>
-            <div>{{ items.management_form }}</div>
-            <div hidden>
-                {% for field in draft_fields %}
-                <div>{{ field.as_hidden }}</div>
+            {% if scan_comparisons %}
+            <h2>Printed and computed totals</h2>
+            <ul>
+                {% for comparison in scan_comparisons %}
+                <li>
+                    <span>{{ comparison.label }}: printed {{ comparison.printed }}, computed {{ comparison.computed }}.</span>
+                    {% if comparison.mismatch %}
+                    <strong>Mismatch: the printed and computed amounts differ.</strong>
+                    {% endif %}
+                </li>
                 {% endfor %}
-            </div>
-            <button type="submit">Edit bill</button>
-        </form>
-        <p><a href="{% url 'bills:index' %}">Start a new bill</a></p>
-    </main>
-</body>
+            </ul>
+            {% endif %}
+            <h2>People</h2>
+            {% for person in result_people %}
+            <section>
+                <h3>{{ person.name }}</h3>
+                <ul>
+                    {% for item in person.items %}
+                    <li>{{ item.name }}: {{ item.display_amount }}</li>
+                    {% empty %}
+                    <li>No assigned items</li>
+                    {% endfor %}
+                </ul>
+                <dl>
+                    <dt>Item subtotal</dt>
+                    <dd>{{ person.display.item_subtotal }}</dd>
+                    <dt>Tax share</dt>
+                    <dd>{{ person.display.tax_share }}</dd>
+                    <dt>Service charge share</dt>
+                    <dd>{{ person.display.service_share }}</dd>
+                    <dt>Discount share</dt>
+                    <dd>{{ person.display.discount_share }}</dd>
+                    <dt>Final share</dt>
+                    <dd>{{ person.display.final_share }}</dd>
+                </dl>
+            </section>
+            {% endfor %}
+            <h2>Transfers</h2>
+            <ul>
+                {% for transfer in result_transfers %}
+                <li>{{ transfer.sender }} pays {{ transfer.recipient }} {{ transfer.display_amount }}</li>
+                {% empty %}
+                <li>No transfers are needed.</li>
+                {% endfor %}
+            </ul>
+            <form method="post" action="{% url 'bills:edit' %}">
+                <div>{% csrf_token %}</div>
+                {% if scan_form %}
+                <div>{{ scan_form.token.as_hidden }}</div>
+                {% endif %}
+                <div>{{ participants.management_form }}</div>
+                <div>{{ items.management_form }}</div>
+                <div hidden>
+                    {% for field in draft_fields %}
+                    <div>{{ field.as_hidden }}</div>
+                    {% endfor %}
+                </div>
+                <button type="submit">Edit bill</button>
+            </form>
+            <p><a href="{% url 'bills:index' %}">Start a new bill</a></p>
+        </main>
+    </body>
 </html>
