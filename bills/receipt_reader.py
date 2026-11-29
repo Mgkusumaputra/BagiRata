@@ -53,6 +53,22 @@ class ReceiptResponse(ReceiptResponseModel):
     discount: ReceiptAdjustment
 
 
+def gemini_response_schema():
+    schema = ReceiptResponse.model_json_schema()
+    # Bounds can grow Gemini's decoding grammar. Pydantic still enforces them locally.
+    local_constraints = {"minimum", "maximum", "minItems", "maxItems", "maxLength"}
+    pending = [schema]
+    while pending:
+        node = pending.pop()
+        if isinstance(node, dict):
+            for key in local_constraints:
+                node.pop(key, None)
+            pending.extend(node.values())
+        elif isinstance(node, list):
+            pending.extend(node)
+    return schema
+
+
 @dataclass(frozen=True)
 class ScanDraft:
     items: list[dict]
@@ -134,7 +150,7 @@ def read_receipt(image_bytes, mime_type, *, api_key, model, timeout_seconds):
                 ],
                 config=types.GenerateContentConfig(
                     response_mime_type="application/json",
-                    response_json_schema=ReceiptResponse.model_json_schema(),
+                    response_json_schema=gemini_response_schema(),
                     max_output_tokens=8192,
                 ),
             )
