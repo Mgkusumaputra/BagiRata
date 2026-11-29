@@ -114,7 +114,7 @@ def normalize_receipt(receipt):
 def read_receipt(image_bytes, mime_type, *, api_key, model, timeout_seconds):
     # Manual entry and rejected uploads do not need to initialize the SDK.
     from google import genai
-    from google.genai import types
+    from google.genai import errors, types
 
     started = monotonic()
     try:
@@ -139,13 +139,26 @@ def read_receipt(image_bytes, mime_type, *, api_key, model, timeout_seconds):
                 ),
             )
             text = response.text
-    except Exception:
-        # SDK errors can carry upstream data, so do not log their messages or traces.
+    except errors.APIError as error:
+        # Log only the numeric status, not SDK messages, request URLs, or response bodies.
+        code = error.code
+        status = code if type(code) is int and 100 <= code <= 599 else "unknown"
         logger.warning(
-            "receipt_scan outcome=provider_error seconds=%.2f", monotonic() - started
+            "receipt_scan outcome=provider_error http_status=%s seconds=%.2f",
+            status,
+            monotonic() - started,
         )
         raise ReceiptReadError(
-            "Gemini could not read the receipt. Retry or enter the bill manually."
+            f"Gemini rejected the scan (HTTP {status}). Retry or enter the bill manually."
+        ) from None
+    except Exception as error:
+        logger.warning(
+            "receipt_scan outcome=provider_error error_type=%s seconds=%.2f",
+            type(error).__name__,
+            monotonic() - started,
+        )
+        raise ReceiptReadError(
+            "Gemini could not complete the scan. Check the server log, retry, or enter the bill manually."
         ) from None
 
     try:
