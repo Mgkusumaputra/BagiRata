@@ -43,17 +43,8 @@
                     <p>Check the prices and quantities below and correct any blanks or mistakes.</p>
                     <p>Choose the payer and tick who shares each item. Confirm your review, then click Calculate split.</p>
                     <p>Enter 0 for an unresolved adjustment only if you confirm it was not charged separately.</p>
-                    {{ scan_form.as_p }} {% if scan_comparisons %}
-                    <h2>Printed and computed totals</h2>
-                    <ul>
-                        {% for comparison in scan_comparisons %}
-                        <li>
-                            {{ comparison.label }}: printed {{ comparison.printed }}.
-                            <span>Computed after calculation.</span>
-                        </li>
-                        {% endfor %}
-                    </ul>
-                    {% endif %} {% endif %}
+                    <div>{{ scan_form.as_p }}</div>
+                    {% endif %}
                     <p>{{ bill_form.payer_id.label_tag }} {{ bill_form.payer_id }} {{ bill_form.payer_id.errors }}</p>
                     <p>{{ bill_form.currency.label_tag }} {{ bill_form.currency }} {{ bill_form.currency.errors }}</p>
                     <p>{{ bill_form.tax_mode.label_tag }} {{ bill_form.tax_mode }} {{ bill_form.tax_mode.errors }}</p>

@@ -20,19 +20,7 @@
                 <dt>Total</dt>
                 <dd>{{ display_totals.total }}</dd>
             </dl>
-            {% if scan_comparisons %}
-            <h2>Printed and computed totals</h2>
-            <ul>
-                {% for comparison in scan_comparisons %}
-                <li>
-                    <span>{{ comparison.label }}: printed {{ comparison.printed }}, computed {{ comparison.computed }}.</span>
-                    {% if comparison.mismatch %}
-                    <strong>Mismatch: the printed and computed amounts differ.</strong>
-                    {% endif %}
-                </li>
-                {% endfor %}
-            </ul>
-            {% endif %}
+
             <h2>People</h2>
             {% for person in result_people %}
             <section>

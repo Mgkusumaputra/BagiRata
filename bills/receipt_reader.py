@@ -73,8 +73,6 @@ def gemini_response_schema():
 class ScanDraft:
     items: list[dict]
     adjustments: dict[str, int | None]
-    printed_subtotal: int | None
-    printed_total: int | None
 
 
 class ReceiptReadError(Exception):
@@ -122,9 +120,7 @@ def normalize_receipt(receipt):
             adjustments[field] = amount
         else:
             adjustments[field] = None
-    return ScanDraft(
-        items, adjustments, receipt.printed_subtotal, receipt.printed_total
-    )
+    return ScanDraft(items, adjustments)
 
 
 def read_receipt(image_bytes, mime_type, *, api_key, model, timeout_seconds):

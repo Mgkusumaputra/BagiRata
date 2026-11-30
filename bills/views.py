@@ -3,7 +3,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .forms import CURRENCY_PLACES, confirm_bill, participant_rows
-from .scan_views import editor_from_post, scan_comparisons, scan_config, scan_editor
+from .scan_views import editor_from_post, scan_config, scan_editor
 from .splitter import calculate_bill
 
 
@@ -60,11 +60,6 @@ def calculate(request):
             None, "Could not reconcile the settlement. Check the bill and try again."
         )
         return render(request, "bills/harness/editor.html", draft)
-
-    if scan_form is not None:
-        draft["scan_comparisons"] = scan_comparisons(
-            scan_form.printed_amounts, settlement
-        )
 
     currency = bill["currency"]
 

@@ -56,37 +56,16 @@ class ScanReviewForm(forms.Form):
     def __init__(self, *args, require_confirmation=True, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["reviewed"].required = require_confirmation
-        self.printed_amounts = {}
 
     def clean_token(self):
         token = self.cleaned_data["token"]
         try:
-            self.printed_amounts = signing.loads(token, salt=NEEDS_REVIEW_SALT)
+            signing.loads(token, salt=NEEDS_REVIEW_SALT)
         except signing.BadSignature:
             raise forms.ValidationError(
                 "Scan review was lost. Start a new scan or enter the bill manually."
             ) from None
         return token
-
-
-def scan_comparisons(printed_amounts, settlement=None):
-    comparisons = []
-    for field, label in (("subtotal", "Subtotal"), ("total", "Grand total")):
-        printed = printed_amounts.get(field)
-        if printed is None:
-            continue
-        computed = getattr(settlement, field, None)
-        comparisons.append(
-            {
-                "label": label,
-                "printed": "Rp" + f"{printed:,}".replace(",", "."),
-                "computed": None
-                if computed is None
-                else "Rp" + f"{computed:,}".replace(",", "."),
-                "mismatch": computed is not None and computed != printed,
-            }
-        )
-    return comparisons
 
 
 def scan_editor(participants, config, *, error=None):
@@ -105,7 +84,7 @@ def editor_from_post(data, *, require_review=True):
         form = ScanReviewForm(data, prefix="scan", require_confirmation=require_review)
         form.is_valid()
         draft["scan_form"] = form
-        draft["scan_comparisons"] = scan_comparisons(form.printed_amounts)
+
     return draft
 
 
@@ -157,11 +136,10 @@ def read_upload(request):
     except ReceiptReadError as error:
         draft = scan_editor(participants, config, error=str(error))
     else:
-        printed = {"subtotal": scan.printed_subtotal, "total": scan.printed_total}
-        token = signing.dumps(printed, salt=NEEDS_REVIEW_SALT)
+        token = signing.dumps(True, salt=NEEDS_REVIEW_SALT)
         draft = build_draft(participants, scan_review=True, scan=scan)
         draft["scan_form"] = ScanReviewForm(initial={"token": token}, prefix="scan")
-        draft["scan_comparisons"] = scan_comparisons(printed)
+
     return render(request, "bills/harness/editor.html", draft)
 
 
