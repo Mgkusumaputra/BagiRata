@@ -1,16 +1,71 @@
-<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <title>Split a bill</title>
-    </head>
-    <body>
-        <main>
-            <h1>Split a bill</h1>
-            {% if scan_error %}
-            <p role="alert">{{ scan_error }}</p>
-            {% endif %}
-            <p><a href="{% url 'bills:manual' %}">Define participants</a></p>
-        </main>
-    </body>
+{% load static %}<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BagiRata — Patungan Tagihan Jadi Mudah</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'bills/harness/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{% url 'bills:index' %}" class="brand">
+        <span class="brand-dot"></span>
+        BagiRata
+      </a>
+      <span class="stepper">
+        <span class="step active">Mulai</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if scan_error %}
+      <div class="alert alert-danger" role="alert">
+        {{ scan_error }}
+      </div>
+    {% endif %}
+
+    <section class="hero-card">
+      <span class="hero-badge">Hitung Adil &amp; Transparan</span>
+      <h1>Patungan tagihan makan bareng tanpa ribet.</h1>
+      <p class="hero-sub">
+        Masukkan siapa saja yang ikut, catat menu pesanan atau <strong>scan foto struk otomatis pakai AI</strong>, lalu BagiRata menghitung pajak, servis, dan siapa transfer ke siapa.
+      </p>
+
+      <div class="hero-actions">
+        <a href="{% url 'bills:manual' %}" class="btn btn-primary btn-lg">
+          Mulai Buat Tagihan
+        </a>
+      </div>
+
+      <div class="feature-grid">
+        <div class="feature-item">
+          <div class="feature-icon">1</div>
+          <div>
+            <strong>Atur Peserta</strong>
+            <p>Tambahkan teman yang ikut patungan dalam hitungan detik.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">2</div>
+          <div>
+            <strong>Scan Struk / Input Menu</strong>
+            <p>Unggah foto struk JPG/PNG untuk dibaca Gemini AI atau ketik manual.</p>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon">3</div>
+          <div>
+            <strong>Hasil Siap Bagikan</strong>
+            <p>Ringkasan transfer lengkap tinggal salin ke grup WhatsApp.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
 </html>

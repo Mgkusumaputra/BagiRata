@@ -1,35 +1,92 @@
-{% load static %}
-<!doctype html>
-<html lang="en">
+{% load static %}<!doctype html>
+<html lang="id">
     <head>
         <meta charset="utf-8" />
-        <title>Set participants</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Peserta Patungan — BagiRata</title>
+        <link rel="stylesheet" href="{% static 'bills/harness/style.css' %}" />
     </head>
     <body>
-        <main>
-            <h1>Set participants</h1>
-            <p>Add 2–12 participants before entering the bill.</p>
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a href="{% url 'bills:index' %}" class="brand">BagiRata</a>
+                <nav class="stepper" aria-label="Tahapan">
+                    <span class="step active">1. Peserta</span>
+                    <span class="step">2. Menu</span>
+                    <span class="step">3. Hasil</span>
+                </nav>
+            </div>
+        </header>
+
+        <main class="container">
+            <div class="page-header">
+                <h1>Siapa saja yang ikut?</h1>
+                <p>Masukkan 2 sampai 12 nama peserta sebelum mengisi daftar menu tagihan.</p>
+            </div>
+
             <form method="post" action="{% url 'bills:manual' %}">
                 {% csrf_token %}
-                <fieldset data-formset="participants" data-min="2" data-max="12">
-                    <legend>Participants</legend>
-                    {{ participants.management_form }} {{ participants.non_form_errors }}
-                    <div data-rows>
+
+                <section class="card" data-formset="participants" data-min="2" data-max="12">
+                    <div class="card-title">
+                        <span>Daftar Peserta</span>
+                        <span class="brand-badge">Min 2 • Maks 12</span>
+                    </div>
+                    <p class="card-subtitle">Setiap nama peserta harus berbeda (unik).</p>
+
+                    {{ participants.management_form }}
+                    {{ participants.non_form_errors }}
+
+                    <div class="row-list" data-rows>
                         {% for form in participants %}
-                        <fieldset data-row>
-                            <legend>Participant</legend>
-                            {{ form.as_p }}
-                            <button type="button" data-remove>Remove participant</button>
-                        </fieldset>
+                        <div class="row-card" data-row>
+                            <div class="row-card-header">
+                                <span class="row-badge">Peserta #<span data-row-num>{{ forloop.counter }}</span></span>
+                                <button type="button" class="btn btn-ghost-danger" data-remove>Hapus</button>
+                            </div>
+                            {{ form.id }}
+                            <div class="field">
+                                <label for="{{ form.name.id_for_label }}">Nama peserta</label>
+                                {{ form.name }}
+                                {{ form.id.errors }}
+                                {{ form.name.errors }}
+                            </div>
+                        </div>
                         {% endfor %}
                     </div>
-                    <button type="button" data-add>Add participant</button>
-                    <template data-empty-form>{{ participants.empty_form.as_p }}</template>
-                </fieldset>
-                <button type="submit">Continue to bill</button>
+
+                    <div style="margin-top: 14px;">
+                        <button type="button" class="btn btn-secondary btn-block" data-add>
+                            + Tambah Peserta
+                        </button>
+                    </div>
+
+                    <template data-empty-form>
+                        <div class="row-card" data-row>
+                            <div class="row-card-header">
+                                <span class="row-badge">Peserta #<span data-row-num></span></span>
+                                <button type="button" class="btn btn-ghost-danger" data-remove>Hapus</button>
+                            </div>
+                            {{ participants.empty_form.id }}
+                            <div class="field">
+                                <label for="{{ participants.empty_form.name.id_for_label }}">Nama peserta</label>
+                                {{ participants.empty_form.name }}
+                            </div>
+                        </div>
+                    </template>
+                </section>
+
+                <div class="actions-stack">
+                    <button type="submit" class="btn btn-primary btn-block">
+                        Lanjut ke Detail Tagihan →
+                    </button>
+                    <a href="{% url 'bills:index' %}" class="btn btn-secondary btn-block">
+                        Batal &amp; Kembali ke Awal
+                    </a>
+                </div>
             </form>
-            <p><a href="{% url 'bills:index' %}">Start over</a></p>
         </main>
+
         <script src="{% static 'bills/harness/editor.js' %}" defer></script>
     </body>
 </html>
