@@ -6,3 +6,8 @@ __pycache__/
 .env
 .env.*
 !.env.example
+
+.env
+.venv/
+__pycache__/
+*.sqlite3

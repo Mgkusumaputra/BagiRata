@@ -1,15 +1,46 @@
 (() => {
+  // 1. Scan receipt upload feedback & image preview
   const upload = document.querySelector('form[enctype="multipart/form-data"]');
   if (upload) {
     const button = upload.querySelector('button[type="submit"]');
+    const label = button?.querySelector("[data-btn-label]");
+    const fileInput = upload.querySelector('input[type="file"]');
+    const preview = document.getElementById("receipt-preview");
+
+    if (fileInput && preview) {
+      fileInput.addEventListener("change", () => {
+        const file = fileInput.files?.[0];
+        if (file && file.type.startsWith("image/")) {
+          preview.src = URL.createObjectURL(file);
+          preview.style.display = "block";
+        } else {
+          preview.style.display = "none";
+        }
+      });
+    }
+
     upload.addEventListener("submit", () => {
-      button.disabled = true;
+      if (button) {
+        button.disabled = true;
+        button.classList.add("is-loading");
+      }
+      if (label) {
+        label.textContent = "Memindai struk dengan AI...";
+      }
     });
+
     window.addEventListener("pageshow", () => {
-      button.disabled = false;
+      if (button) {
+        button.disabled = false;
+        button.classList.remove("is-loading");
+      }
+      if (label) {
+        label.textContent = "Scan Struk Sekarang";
+      }
     });
   }
 
+  // 2. Dynamic Django Formsets (Participants & Items)
   document.querySelectorAll("[data-formset]").forEach((group) => {
     const prefix = group.dataset.formset;
     const rowContainer = group.querySelector("[data-rows]");
@@ -20,42 +51,54 @@
 
     function update() {
       rows().forEach((row, index) => {
+        const numBadge = row.querySelector("[data-row-num]");
+        if (numBadge) numBadge.textContent = String(index + 1);
+
         row.querySelectorAll("[name], [id], label[for]").forEach((element) => {
           for (const attribute of ["name", "id", "for"]) {
             const value = element.getAttribute(attribute);
-            if (value)
-              element.setAttribute(attribute, value.replace(new RegExp(`${prefix}-(?:\\d+|__prefix__)`), `${prefix}-${index}`));
+            if (value) {
+              element.setAttribute(
+                attribute,
+                value.replace(new RegExp(`${prefix}-(?:\\d+|__prefix__)`), `${prefix}-${index}`)
+              );
+            }
           }
         });
       });
+
       totalForms.value = rows().length;
-      group.querySelector("[data-add]").disabled = rows().length >= max;
+      const addBtn = group.querySelector("[data-add]");
+      if (addBtn) addBtn.disabled = rows().length >= max;
+
       group.querySelectorAll("[data-remove]").forEach((button) => {
         button.disabled = rows().length <= min;
       });
     }
 
     group.addEventListener("click", (event) => {
-      if (event.target.matches("[data-add]")) {
+      const addBtn = event.target.closest("[data-add]");
+      const removeBtn = event.target.closest("[data-remove]");
+      const selectAllBtn = event.target.closest("[data-select-all]");
+
+      if (addBtn) {
         if (rows().length >= max) return;
-        const fragment = group.querySelector("template[data-empty-form]").content.cloneNode(true);
-        const wrapper = document.createElement("fieldset");
-        wrapper.dataset.row = "";
-        const legend = document.createElement("legend");
-        legend.textContent = prefix === "participants" ? "Participant" : "Item";
-        wrapper.append(legend, fragment);
-        const idField = wrapper.querySelector(`[name="${prefix}-__prefix__-id"]`);
+        const template = group.querySelector("template[data-empty-form]");
+        const fragment = template.content.cloneNode(true);
+        const idField = fragment.querySelector(`[name="${prefix}-__prefix__-id"]`);
         if (idField) idField.value = crypto.randomUUID();
-        const remove = document.createElement("button");
-        remove.type = "button";
-        remove.dataset.remove = "";
-        remove.textContent = prefix === "participants" ? "Remove participant" : "Remove item";
-        wrapper.append(remove);
-        rowContainer.append(wrapper);
+        rowContainer.append(fragment);
         update();
-      } else if (event.target.matches("[data-remove]") && rows().length > min) {
-        event.target.closest("[data-row]").remove();
+      } else if (removeBtn && rows().length > min) {
+        removeBtn.closest("[data-row]").remove();
         update();
+      } else if (selectAllBtn) {
+        const row = selectAllBtn.closest("[data-row]");
+        const checkboxes = Array.from(row.querySelectorAll('input[type="checkbox"]'));
+        const allChecked = checkboxes.every((cb) => cb.checked);
+        checkboxes.forEach((cb) => {
+          cb.checked = !allChecked;
+        });
       }
     });
 

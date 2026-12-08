@@ -1,94 +1,282 @@
 {% load static %}<!doctype html>
-<html lang="en">
-    <head>
-        <meta charset="utf-8" />
-        <title>Enter bill details</title>
-    </head>
-    <body>
-        <main>
-            <h1>Enter bill details</h1>
-            {% if not participants.is_valid %}
-            <p>
-                There are participant errors. <a href="{% url 'bills:manual' %}">Start over</a> to edit the participant list
-                before entering items.
-            </p>
-            {% endif %} {% if scan_error %}
-            <p>{{ scan_error }}</p>
-            {% endif %} {% if scan_available %}
-            <form method="post" action="{% url 'bills:scan' %}" enctype="multipart/form-data">
-                {% csrf_token %}
-                <div>{{ participants.management_form }}</div>
-                {% for form in participants %}
-                <div>{{ form.id }} {{ form.name.as_hidden }}</div>
-                {% endfor %}
-                <fieldset>
-                    <legend>Optional receipt scan</legend>
-                    <p>
-                        Your receipt image will be sent to Google Gemini for extraction. Use a redacted or synthetic receipt;
-                        avoid uploading personal information.
-                    </p>
-                    <p>Upload one IDR receipt as a JPG or PNG, up to 5 MiB and 20 megapixels.</p>
-                    <label for="id_receipt">Receipt image</label>
-                    <input type="file" name="receipt" id="id_receipt" accept="image/jpeg,image/png" required />
-                </fieldset>
-                <button type="submit">Scan receipt</button>
-            </form>
-            {% endif %}
-            <form method="post" action="{% url 'bills:calculate' %}">
-                {% csrf_token %} {{ bill_form.non_field_errors }}
-                <fieldset>
-                    <legend>Bill details</legend>
-                    {% if scan_form %}
-                    <h2>Receipt values filled in</h2>
-                    <p>Check the prices and quantities below and correct any blanks or mistakes.</p>
-                    <p>Choose the payer and tick who shares each item. Confirm your review, then click Calculate split.</p>
-                    <p>Enter 0 for an unresolved adjustment only if you confirm it was not charged separately.</p>
-                    <div>{{ scan_form.as_p }}</div>
-                    {% endif %}
-                    <p>{{ bill_form.payer_id.label_tag }} {{ bill_form.payer_id }} {{ bill_form.payer_id.errors }}</p>
-                    <p>{{ bill_form.currency.label_tag }} {{ bill_form.currency }} {{ bill_form.currency.errors }}</p>
-                    <p>{{ bill_form.tax_mode.label_tag }} {{ bill_form.tax_mode }} {{ bill_form.tax_mode.errors }}</p>
-                    <p>
-                        {{ bill_form.tax.label_tag }} {{ bill_form.tax }} {{ bill_form.tax.errors }}
-                        <span>For percent, enter up to 2 decimal places.</span>
-                    </p>
-                    <p>
-                        {{ bill_form.service_charge.label_tag }} {{ bill_form.service_charge }}
-                        <span>{{ bill_form.service_charge.errors }}</span>
-                    </p>
-                    <p>{{ bill_form.discount.label_tag }} {{ bill_form.discount }} {{ bill_form.discount.errors }}</p>
-                    <p>IDR uses whole rupiah; other currencies use plain decimals with a dot.</p>
-                </fieldset>
-                <fieldset>
-                    <legend>Participants</legend>
-                    {{ participants.management_form }} {{ participants.non_form_errors }} {% for form in participants %}
-                    <div>
-                        {{ form.id }} {{ form.name.as_hidden }}
-                        <span>{{ form.name.value }}</span>
-                        {{ form.id.errors }} {{ form.name.errors }}
-                    </div>
-                    {% endfor %}
-                </fieldset>
-                <fieldset data-formset="items" data-min="1" data-max="40">
-                    <legend>Items (1–40)</legend>
-                    {{ items.management_form }} {{ items.non_form_errors }}
-                    <p>Enter the price per unit. Tick one or more names under “Who shares this item?” on each row.</p>
-                    <div data-rows>
-                        {% for form in items %}
-                        <fieldset data-row>
-                            <legend>Item</legend>
-                            {{ form.as_p }}
-                            <button type="button" data-remove>Remove item</button>
-                        </fieldset>
-                        {% endfor %}
-                    </div>
-                    <button type="button" data-add>Add item</button>
-                    <template data-empty-form>{{ items.empty_form.as_p }}</template>
-                </fieldset>
-                <button type="submit">Calculate split</button>
-            </form>
-            <p><a href="{% url 'bills:index' %}">Start a new bill</a></p>
-        </main>
-        <script src="{% static 'bills/harness/editor.js' %}" defer></script>
-    </body>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Detail Tagihan — BagiRata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'bills/harness/style.css' %}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="{% url 'bills:index' %}" class="brand">
+        <span class="brand-dot"></span>
+        BagiRata
+      </a>
+      <span class="stepper">
+        <span class="step done">1. Peserta</span>
+        <span class="step active">2. Menu</span>
+        <span class="step">3. Hasil</span>
+      </span>
+    </div>
+  </header>
+
+  <main class="container">
+    {% if scan_error %}
+      <div class="alert alert-danger" role="alert">
+        <strong>Gagal Membaca Struk:</strong> {{ scan_error }}
+      </div>
+    {% endif %}
+
+    {% if participants.non_form_errors or not participants.is_valid %}
+      <div class="alert alert-danger" role="alert">
+        {{ participants.non_form_errors }}
+        <p>Ada kesalahan pada data peserta. <a href="{% url 'bills:manual' %}">Mulai ulang</a> untuk memperbaiki daftar peserta.</p>
+        {% for p_form in participants %}
+          {{ p_form.id.errors }} {{ p_form.name.errors }}
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if scan_available %}
+      <section class="scan-card">
+        <div class="scan-card-header">
+          <span class="scan-badge">Gemini AI Scanner</span>
+          <strong style="font-size: 0.98rem; color: #064e3b;">Isi Otomatis dari Foto Struk</strong>
+        </div>
+        <p style="font-size: 0.86rem; color: #047857; margin: 0;">
+          Foto struk akan dikirim ke Google Gemini untuk dibaca. Gunakan struk sintetis atau yang sudah disamarkan; jangan unggah data pribadi. Hanya satu struk IDR JPG/PNG, maksimal 5 MiB dan 20 megapiksel.
+        </p>
+
+        <form method="post" action="{% url 'bills:scan' %}" enctype="multipart/form-data" class="scan-upload-row">
+          {% csrf_token %}
+          {{ participants.management_form }}
+          {% for p_form in participants %}
+            {% for hidden in p_form.hidden_fields %}{{ hidden }}{% endfor %}
+            <input type="hidden" name="{{ p_form.name.html_name }}" value="{{ p_form.name.value|default:'' }}">
+          {% endfor %}
+
+          <label for="id_receipt">Foto struk</label>
+          <input type="file" name="receipt" id="id_receipt" accept="image/jpeg,image/png" required class="scan-file-input">
+          <img id="receipt-preview" class="preview-img" alt="Pratinjau struk">
+          <button type="submit" class="btn btn-primary" style="width: 100%;">
+            <span class="spinner"></span>
+            <span data-btn-label>Scan Struk Sekarang</span>
+          </button>
+        </form>
+      </section>
+    {% endif %}
+
+    <form method="post" action="{% url 'bills:calculate' %}" id="bill-form" novalidate>
+      {% csrf_token %}
+
+      {% if scan_form %}
+        <section class="scan-review-box">
+          <strong style="display: block; font-size: 0.98rem; color: #92400e;">
+            Periksa Hasil Pembacaan AI
+          </strong>
+          <p style="font-size: 0.84rem; color: #b45309; margin: 4px 0 0;">
+            Pastikan nama menu, harga, pajak, dan diskon sudah sesuai dengan struk fisik sebelum menghitung.
+          </p>
+
+          <p>Perbaiki harga</p> atau jumlah yang kosong atau salah. Pilih pembayar dan peserta untuk tiap menu. Isi 0 untuk biaya yang tidak terbaca hanya jika memang tidak ditagihkan.</p>
+
+          {{ scan_form.token }}
+          {% if scan_form.token.errors %}
+            <div class="field-error">{{ scan_form.token.errors.0 }}</div>
+          {% endif %}
+
+          <label class="scan-confirm-check" for="{{ scan_form.reviewed.id_for_label }}">
+            {{ scan_form.reviewed }}
+            <span>Saya sudah memeriksa hasil pembacaan struk dan memperbaiki jika ada kekeliruan.</span>
+          </label>
+          {% if scan_form.reviewed.errors %}
+            <div class="field-error" style="margin-top: 6px;">{{ scan_form.reviewed.errors.0 }}</div>
+          {% endif %}
+        </section>
+      {% endif %}
+
+      {% if bill_form.non_field_errors %}
+        <div class="alert alert-danger" role="alert">
+          {% for err in bill_form.non_field_errors %}{{ err }}{% endfor %}
+        </div>
+      {% endif %}
+
+      {% if items.non_form_errors %}
+        <div class="alert alert-danger" role="alert">
+          {% for err in items.non_form_errors %}{{ err }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <div hidden>
+        {{ participants.management_form }}
+        {% for p_form in participants %}
+          {{ p_form.id }} {{ p_form.name.as_hidden }}
+        {% endfor %}
+      </div>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Informasi Tagihan</h2>
+          <p class="card-sub">Atur mata uang dan siapa yang membayar lebih dulu.</p>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="{{ bill_form.currency.id_for_label }}">Mata Uang</label>
+            {{ bill_form.currency }}
+            {% if bill_form.currency.errors %}<div class="field-error">{{ bill_form.currency.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ bill_form.payer_id.id_for_label }}">Yang Bayar Duluan</label>
+            {{ bill_form.payer_id }}
+            {% if bill_form.payer_id.errors %}<div class="field-error">{{ bill_form.payer_id.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+      </section>
+
+      <p>IDR menggunakan rupiah utuh; mata uang lain menggunakan desimal dengan titik. Persentase pajak menerima hingga dua angka desimal.</p>
+
+      <section class="card" data-formset="items" data-min="1" data-max="40">
+        <div class="card-header row-between">
+          <div>
+            <h2>Daftar Menu &amp; Pesanan</h2>
+            <p class="card-sub">Centang peserta yang ikut menikmati tiap menu.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" data-add>
+            + Tambah Menu
+          </button>
+        </div>
+
+        {{ items.management_form }}
+
+        <div class="items-list" data-rows>
+          {% for item_form in items %}
+            <div class="item-card" data-row>
+              {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
+              {% if item_form.id.errors %}<div class="field-error">{{ item_form.id.errors }}</div>{% endif %}
+
+              <div class="item-top">
+                <div class="form-group flex-2">
+                  <label for="{{ item_form.name.id_for_label }}">Nama Menu</label>
+                  {{ item_form.name }}
+                  {% if item_form.name.errors %}<div class="field-error">{{ item_form.name.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group" style="width: 78px;">
+                  <label for="{{ item_form.quantity.id_for_label }}">Qty</label>
+                  {{ item_form.quantity }}
+                  {% if item_form.quantity.errors %}<div class="field-error">{{ item_form.quantity.errors.0 }}</div>{% endif %}
+                </div>
+
+                <div class="form-group flex-1">
+                  <label for="{{ item_form.price.id_for_label }}">Harga Satuan</label>
+                  {{ item_form.price }}
+                  {% if item_form.price.errors %}<div class="field-error">{{ item_form.price.errors.0 }}</div>{% endif %}
+                </div>
+
+                <button type="button" class="btn-icon-danger" data-remove title="Hapus menu" aria-label="Hapus menu">
+                  &times;
+                </button>
+              </div>
+
+              <div class="item-participants">
+                <div class="item-participants-header">
+                  <span>Dipesan oleh:</span>
+                  <button type="button" class="link-btn" data-select-all>Pilih Semua</button>
+                </div>
+                <div class="checkbox-pills">
+                  {{ item_form.participant_ids }}
+                </div>
+                {% if item_form.participant_ids.errors %}
+                  <div class="field-error">{{ item_form.participant_ids.errors.0 }}</div>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <template data-empty-form>
+          <div class="item-card" data-row>
+            {% for hidden in items.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
+            <div class="item-top">
+              <div class="form-group flex-2">
+                <label for="{{ items.empty_form.name.id_for_label }}">Nama Menu</label>
+                {{ items.empty_form.name }}
+              </div>
+              <div class="form-group" style="width: 78px;">
+                <label for="{{ items.empty_form.quantity.id_for_label }}">Qty</label>
+                {{ items.empty_form.quantity }}
+              </div>
+              <div class="form-group flex-1">
+                <label for="{{ items.empty_form.price.id_for_label }}">Harga Satuan</label>
+                {{ items.empty_form.price }}
+              </div>
+              <button type="button" class="btn-icon-danger" data-remove title="Hapus menu" aria-label="Hapus menu">
+                &times;
+              </button>
+            </div>
+            <div class="item-participants">
+              <div class="item-participants-header">
+                <span>Dipesan oleh:</span>
+                <button type="button" class="link-btn" data-select-all>Pilih Semua</button>
+              </div>
+              <div class="checkbox-pills">
+                {{ items.empty_form.participant_ids }}
+              </div>
+            </div>
+          </div>
+        </template>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>Biaya Tambahan &amp; Diskon</h2>
+          <p class="card-sub">Isi 0 jika tidak ada. Dibagi proporsional sesuai pesanan.</p>
+        </div>
+
+        <div class="form-row-2" style="margin-bottom: 12px;">
+          <div class="form-group">
+            <label for="{{ bill_form.tax_mode.id_for_label }}">Jenis Pajak</label>
+            {{ bill_form.tax_mode }}
+            {% if bill_form.tax_mode.errors %}<div class="field-error">{{ bill_form.tax_mode.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ bill_form.tax.id_for_label }}">Pajak (Tax)</label>
+            {{ bill_form.tax }}
+            {% if bill_form.tax.errors %}<div class="field-error">{{ bill_form.tax.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="{{ bill_form.service_charge.id_for_label }}">Biaya Layanan</label>
+            {{ bill_form.service_charge }}
+            {% if bill_form.service_charge.errors %}<div class="field-error">{{ bill_form.service_charge.errors.0 }}</div>{% endif %}
+          </div>
+
+          <div class="form-group">
+            <label for="{{ bill_form.discount.id_for_label }}">Diskon</label>
+            {{ bill_form.discount }}
+            {% if bill_form.discount.errors %}<div class="field-error">{{ bill_form.discount.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+      </section>
+
+      <div class="sticky-actions">
+        <button type="submit" class="btn btn-primary btn-lg btn-block">
+          Hitung Pembagian
+        </button>
+      </div>
+    </form>
+    <p><a href="{% url 'bills:index' %}">Mulai tagihan baru</a></p>
+  </main>
+
+  <script src="{% static 'bills/harness/editor.js' %}" defer></script>
+</body>
 </html>

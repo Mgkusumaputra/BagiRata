@@ -1,74 +1,152 @@
-<!doctype html>
-<html lang="en">
+{% load static %}<!doctype html>
+<html lang="id">
     <head>
         <meta charset="utf-8" />
-        <title>Bill split</title>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Hasil Pembagian — BagiRata</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+            rel="stylesheet"
+        />
+        <link rel="stylesheet" href="{% static 'bills/harness/style.css' %}" />
     </head>
     <body>
-        <main>
-            <h1>Bill split</h1>
-            <p>Paid by {{ payer_name }}</p>
-            <dl>
-                <dt>Item subtotal</dt>
-                <dd>{{ display_totals.subtotal }}</dd>
-                <dt>Tax</dt>
-                <dd>{{ display_totals.tax }}</dd>
-                <dt>Service charge</dt>
-                <dd>{{ display_totals.service_charge }}</dd>
-                <dt>Discount</dt>
-                <dd>{{ display_totals.discount }}</dd>
-                <dt>Total</dt>
-                <dd>{{ display_totals.total }}</dd>
-            </dl>
+        <header class="topbar">
+            <div class="topbar-inner">
+                <a href="{% url 'bills:index' %}" class="brand">
+                    <span class="brand-dot"></span>
+                    BagiRata
+                </a>
+                <span class="stepper">
+                    <span class="step done">1. Peserta</span>
+                    <span class="step done">2. Menu</span>
+                    <span class="step active">3. Hasil</span>
+                </span>
+            </div>
+        </header>
 
-            <h2>People</h2>
-            {% for person in result_people %}
-            <section>
-                <h3>{{ person.name }}</h3>
-                <ul>
-                    {% for item in person.items %}
-                    <li>{{ item.name }}: {{ item.display_amount }}</li>
-                    {% empty %}
-                    <li>No assigned items</li>
-                    {% endfor %}
-                </ul>
-                <dl>
-                    <dt>Item subtotal</dt>
-                    <dd>{{ person.display.item_subtotal }}</dd>
-                    <dt>Tax share</dt>
-                    <dd>{{ person.display.tax_share }}</dd>
-                    <dt>Service charge share</dt>
-                    <dd>{{ person.display.service_share }}</dd>
-                    <dt>Discount share</dt>
-                    <dd>{{ person.display.discount_share }}</dd>
-                    <dt>Final share</dt>
-                    <dd>{{ person.display.final_share }}</dd>
-                </dl>
+        <main class="container">
+            <section class="result-hero">
+                <span class="result-label">Ringkasan Tagihan</span>
+                <h1 class="result-total">{{ display_totals.total }}</h1>
+                <p class="result-payer">Dibayar lebih dulu oleh <strong>{{ payer_name }}</strong></p>
+
+                <div class="result-meta-pills">
+                    <span>Subtotal: {{ display_totals.subtotal }}</span>
+                    <span>Pajak: {{ display_totals.tax }}</span>
+                    <span>Layanan: {{ display_totals.service_charge }}</span>
+                    <span>Diskon: -{{ display_totals.discount }}</span>
+                </div>
             </section>
-            {% endfor %}
-            <h2>Transfers</h2>
-            <ul>
-                {% for transfer in result_transfers %}
-                <li>{{ transfer.sender }} pays {{ transfer.recipient }} {{ transfer.display_amount }}</li>
-                {% empty %}
-                <li>No transfers are needed.</li>
-                {% endfor %}
-            </ul>
-            <form method="post" action="{% url 'bills:edit' %}">
-                <div>{% csrf_token %}</div>
-                {% if scan_form %}
-                <div>{{ scan_form.token.as_hidden }}</div>
-                {% endif %}
-                <div>{{ participants.management_form }}</div>
-                <div>{{ items.management_form }}</div>
-                <div hidden>
-                    {% for field in draft_fields %}
-                    <div>{{ field.as_hidden }}</div>
+
+            <section class="card">
+                <div class="card-header row-between">
+                    <div>
+                        <h2>Rincian Transfer</h2>
+                        <p class="card-sub">Siapa transfer berapa ke {{ payer_name }}.</p>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" id="copy-summary-btn">Salin Rincian</button>
+                </div>
+
+                {% if result_transfers %}
+                <div class="transfer-list">
+                    {% for t in result_transfers %}
+                    <div class="transfer-item">
+                        <div class="transfer-parties">
+                            <strong>{{ t.sender }}</strong>
+                            <span class="arrow">&rarr;</span>
+                            <strong>{{ t.recipient }}</strong>
+                        </div>
+                        <div class="transfer-amount">{{ t.display_amount }}</div>
+                    </div>
                     {% endfor %}
                 </div>
-                <button type="submit">Edit bill</button>
-            </form>
-            <p><a href="{% url 'bills:index' %}">Start a new bill</a></p>
+                {% else %}
+                <p class="empty-note">Semua tagihan ditanggung pembayar utama. Tidak perlu ada transfer.</p>
+                {% endif %}
+            </section>
+
+            <section class="card">
+                <div class="card-header">
+                    <h2>Rincian Per Orang</h2>
+                    <p class="card-sub">Detail pesanan dan porsi pajak/layanan tiap peserta.</p>
+                </div>
+
+                <div class="person-list">
+                    {% for person in result_people %}
+                    <div class="person-card">
+                        <div class="person-header">
+                            <strong>{{ person.name }}</strong>
+                            <span class="person-total">{{ person.display.final_share }}</span>
+                        </div>
+
+                        <ul class="person-items">
+                            {% for item in person.items %}
+                            <li>
+                                <span>{{ item.name }}</span>
+                                <span>{{ item.display_amount }}</span>
+                            </li>
+                            {% endfor %}
+                        </ul>
+
+                        <div class="person-breakdown">
+                            <span>Subtotal: {{ person.display.item_subtotal }}</span>
+                            <span>Pajak: {{ person.display.tax_share }}</span>
+                            <span>Layanan: {{ person.display.service_share }}</span>
+                            <span>Diskon: -{{ person.display.discount_share }}</span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <div class="result-actions">
+                <form method="post" action="{% url 'bills:edit' %}" style="flex: 1">
+                    {% csrf_token %}
+                    <div style="display: none">
+                        {{ participants.management_form }} {{ items.management_form }} {% for field in draft_fields %}{{
+                        field.as_hidden }}{% endfor %} {% if scan_form %}{{ scan_form.token.as_hidden }}{% endif %}
+                    </div>
+                    <button type="submit" class="btn btn-secondary btn-block">Ubah Tagihan</button>
+                </form>
+
+                <a href="{% url 'bills:index' %}" class="btn btn-primary" style="flex: 1"> Buat Baru </a>
+            </div>
+
+            <textarea id="clipboard-source" style="position: absolute; left: -9999px" readonly>
+Tagihan: Patungan
+Total: {{ display_totals.total }} (Dibayar {{ payer_name }})
+
+Rincian Transfer:
+{% for t in result_transfers %}- {{ t.sender }} -> {{ t.recipient }}: {{ t.display_amount }}
+{% empty %}- Tidak ada transfer
+{% endfor %}
+Rincian Per Orang:
+{% for p in result_people %}- {{ p.name }}: {{ p.display.final_share }}
+{% endfor %}</textarea>
         </main>
+
+        <script>
+            document.getElementById("copy-summary-btn")?.addEventListener("click", async function () {
+                const text = document.getElementById("clipboard-source").value.trim();
+                try {
+                    await navigator.clipboard.writeText(text);
+                    const orig = this.textContent;
+                    this.textContent = "Tersalin!";
+                    setTimeout(() => {
+                        this.textContent = orig;
+                    }, 2000);
+                } catch (err) {
+                    const source = document.getElementById("clipboard-source");
+                    source.style.position = "static";
+                    source.style.left = "auto";
+                    source.focus();
+                    source.select();
+                    alert("Gagal menyalin otomatis. Salin teks yang dipilih secara manual.");
+                }
+            });
+        </script>
     </body>
 </html>
