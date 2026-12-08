@@ -1,40 +1,120 @@
 {% load static %}<!doctype html>
-<html lang="id">
+<html class="light" lang="id">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>Detail Tagihan — BagiRata</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{% static 'bills/harness/style.css' %}">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'on-surface-variant': '#494552',
+            'on-primary': '#ffffff',
+            'surface-container-high': '#e9e6fb',
+            'error': '#ba1a1a',
+            'error-container': '#ffdad6',
+            'on-error-container': '#93000a',
+            'primary-fixed': '#eaddff',
+            'on-primary-fixed': '#24005a',
+            'secondary-container': '#e5eb3e',
+            'on-surface': '#1a1a29',
+            'surface-container-low': '#f5f2ff',
+            'surface-container-lowest': '#ffffff',
+            'surface': '#fcf8ff',
+            'primary': '#6947af',
+            'outline-variant': '#cbc3d4'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; vertical-align: middle; }
+    #bill-form input[type="text"],
+    #bill-form input[type="number"],
+    #bill-form select {
+      width: 100%; border-radius: 0.5rem; border: 1px solid rgba(203, 195, 212, 0.7);
+      background: rgba(245, 242, 255, 0.55); padding: 0.5rem 0.75rem; font-size: 0.875rem; color: #1a1a29;
+    }
+    #bill-form input:focus, #bill-form select:focus {
+      outline: none; border-color: #6947af; box-shadow: 0 0 0 2px rgba(105, 71, 175, 0.2);
+    }
+    .checkbox-pills ul, .checkbox-pills > div { display: flex; flex-wrap: wrap; gap: 0.5rem; list-style: none; padding: 0; margin: 0; }
+    .checkbox-pills label {
+      display: inline-flex; align-items: center; gap: 0.375rem; padding: 0.375rem 0.75rem;
+      border-radius: 9999px; background: #f5f2ff; color: #1a1a29; font-size: 0.75rem; font-weight: 600; cursor: pointer;
+    }
+    .checkbox-pills input[type="checkbox"] { border-radius: 0.25rem; color: #6947af; }
+    .preview-img { display: none; width: 100%; max-height: 13rem; object-fit: contain; border-radius: 0.75rem; background: #fff; padding: 0.25rem; border: 1px solid rgba(203, 195, 212, 0.5); }
+    button.is-loading { opacity: 0.78; cursor: wait; }
+    .field-error, .errorlist { color: #ba1a1a; font-size: 0.75rem; margin-top: 0.25rem; list-style: none; padding: 0; }
+    html.dark body, html.dark .bg-surface { background-color: #0f172a !important; color: #f8fafc !important; }
+    html.dark header { background-color: rgba(15, 23, 42, 0.88) !important; border-bottom: 1px solid #1e293b; }
+    html.dark .bg-surface-container-lowest { background-color: #1e293b !important; }
+    html.dark .bg-surface-container-lowest\/90, html.dark label[for="id_receipt"] { background-color: #0f172a !important; border-color: rgba(196, 181, 253, 0.35) !important; }
+    html.dark label[for="id_receipt"]:hover { background-color: #1e293b !important; }
+    html.dark .bg-surface-container-low { background-color: #0f172a !important; }
+    html.dark .bg-surface-container-high { background-color: #334155 !important; }
+    html.dark .bg-gradient-to-br { background: linear-gradient(to bottom right, #1e293b, #0f172a) !important; }
+    html.dark .text-on-surface { color: #f8fafc !important; }
+    html.dark .text-on-surface-variant { color: #94a3b8 !important; }
+    html.dark .text-primary { color: #c4b5fd !important; }
+    html.dark .border-outline-variant\/25 { border-color: #334155 !important; }
+    html.dark #bill-form input[type="text"], html.dark #bill-form input[type="number"], html.dark #bill-form select {
+      background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important;
+    }
+    html.dark .checkbox-pills label { background-color: #0f172a !important; color: #f8fafc !important; }
+    html.dark .bg-secondary-container, html.dark .bg-secondary-container * { color: #1c1d00 !important; }
+  </style>
+  <script>
+    try {
+      if (localStorage.getItem('bagirata-theme') === 'dark') {
+        document.documentElement.classList.remove('light');
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
 </head>
-<body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="{% url 'bills:index' %}" class="brand">
-        <span class="brand-dot"></span>
-        BagiRata
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+
+  <header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+    <div class="max-w-md mx-auto h-16 px-4 flex items-center justify-between gap-2">
+      <a href="{% url 'bills:index' %}" class="flex items-center gap-2 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary text-lg font-bold">B</div>
+        <span class="text-lg text-on-surface font-bold">BagiRata</span>
       </a>
-      <span class="stepper">
-        <span class="step done">1. Peserta</span>
-        <span class="step active">2. Menu</span>
-        <span class="step">3. Hasil</span>
-      </span>
+      <div class="flex items-center gap-2">
+        <button type="button" id="theme-toggle" aria-label="Ganti tema" class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[16px]" id="theme-icon">dark_mode</span>
+        </button>
+        <nav class="flex items-center gap-1" aria-label="Tahapan">
+          <a href="{% url 'bills:manual' %}" class="px-2 py-1 rounded-full bg-secondary-container text-on-surface text-[11px] font-bold hover:brightness-95 active:scale-95 transition-all">1. Peserta</a>
+          <span class="px-2 py-1 rounded-full bg-primary text-on-primary text-[11px] font-bold">2. Menu</span>
+          <span class="px-2 py-1 rounded-full bg-surface-container-high text-on-surface-variant text-[11px] font-bold">3. Hasil</span>
+        </nav>
+      </div>
     </div>
   </header>
 
-  <main class="container">
+  <main class="flex-1 w-full max-w-md mx-auto pt-20 pb-14 px-4 flex flex-col gap-6">
     {% if scan_error %}
-      <div class="alert alert-danger" role="alert">
+      <div class="p-4 rounded-xl bg-error-container text-on-error-container text-sm" role="alert">
         <strong>Gagal Membaca Struk:</strong> {{ scan_error }}
       </div>
     {% endif %}
 
     {% if participants.non_form_errors or not participants.is_valid %}
-      <div class="alert alert-danger" role="alert">
+      <div class="p-4 rounded-xl bg-error-container text-on-error-container text-sm" role="alert">
         {{ participants.non_form_errors }}
-        <p>Ada kesalahan pada data peserta. <a href="{% url 'bills:manual' %}">Mulai ulang</a> untuk memperbaiki daftar peserta.</p>
+        <p>Ada kesalahan pada data peserta. <a href="{% url 'bills:manual' %}" class="underline font-bold">Mulai ulang</a> untuk memperbaiki daftar peserta.</p>
         {% for p_form in participants %}
           {{ p_form.id.errors }} {{ p_form.name.errors }}
         {% endfor %}
@@ -42,16 +122,23 @@
     {% endif %}
 
     {% if scan_available %}
-      <section class="scan-card">
-        <div class="scan-card-header">
-          <span class="scan-badge">Gemini AI Scanner</span>
-          <strong style="font-size: 0.98rem; color: #064e3b;">Isi Otomatis dari Foto Struk</strong>
+      <section class="bg-gradient-to-br from-surface-container-lowest via-surface-container-low to-surface-container-high p-4 rounded-xl shadow-md flex flex-col gap-3">
+        <div class="flex items-center justify-between">
+          <div class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-primary text-on-primary text-[11px] font-bold">
+            <span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+            <span>GEMINI AI SCANNER</span>
+          </div>
+          <span class="text-[11px] text-primary font-bold">Opsional</span>
         </div>
-        <p style="font-size: 0.86rem; color: #047857; margin: 0;">
-          Foto struk akan dikirim ke Google Gemini untuk dibaca. Gunakan struk sintetis atau yang sudah disamarkan; jangan unggah data pribadi. Hanya satu struk IDR JPG/PNG, maksimal 5 MiB dan 20 megapiksel.
-        </p>
 
-        <form method="post" action="{% url 'bills:scan' %}" enctype="multipart/form-data" class="scan-upload-row">
+        <div>
+          <strong class="text-lg font-bold text-on-surface block">Isi Otomatis dari Foto Struk</strong>
+          <p class="text-xs text-on-surface-variant mt-0.5">
+            Foto struk akan dikirim ke Google Gemini untuk dibaca. Hanya satu struk IDR JPG/PNG, maksimal 5 MiB.
+          </p>
+        </div>
+
+        <form method="post" action="{% url 'bills:scan' %}" enctype="multipart/form-data" class="flex flex-col gap-3">
           {% csrf_token %}
           {{ participants.management_form }}
           {% for p_form in participants %}
@@ -59,54 +146,48 @@
             <input type="hidden" name="{{ p_form.name.html_name }}" value="{{ p_form.name.value|default:'' }}">
           {% endfor %}
 
-          <label for="id_receipt">Foto struk</label>
-          <input type="file" name="receipt" id="id_receipt" accept="image/jpeg,image/png" required class="scan-file-input">
+          <label for="id_receipt" class="flex flex-col items-center justify-center gap-2 p-4 rounded-xl border-2 border-dashed border-primary/40 bg-surface-container-lowest/90 hover:bg-surface-container-lowest cursor-pointer text-center">
+            <div class="w-11 h-11 rounded-xl bg-surface-container-high text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-[24px]">add_a_photo</span>
+            </div>
+            <span class="text-sm font-semibold text-on-surface">Pilih Foto Struk</span>
+            <input type="file" name="receipt" id="id_receipt" accept="image/jpeg,image/png" required class="sr-only">
+          </label>
+
           <img id="receipt-preview" class="preview-img" alt="Pratinjau struk">
-          <button type="submit" class="btn btn-primary" style="width: 100%;">
-            <span class="spinner"></span>
+          <button type="submit" class="w-full flex items-center justify-center gap-2 py-3 px-6 rounded-full bg-secondary-container text-on-surface text-sm font-bold shadow-md hover:brightness-105 active:scale-95 transition-all">
+            <span class="material-symbols-outlined text-[20px]">document_scanner</span>
             <span data-btn-label>Scan Struk Sekarang</span>
           </button>
         </form>
       </section>
     {% endif %}
 
-    <form method="post" action="{% url 'bills:calculate' %}" id="bill-form" novalidate>
+    <form method="post" action="{% url 'bills:calculate' %}" id="bill-form" class="flex flex-col gap-6" novalidate>
       {% csrf_token %}
 
       {% if scan_form %}
-        <section class="scan-review-box">
-          <strong style="display: block; font-size: 0.98rem; color: #92400e;">
-            Periksa Hasil Pembacaan AI
-          </strong>
-          <p style="font-size: 0.84rem; color: #b45309; margin: 4px 0 0;">
-            Pastikan nama menu, harga, pajak, dan diskon sudah sesuai dengan struk fisik sebelum menghitung.
-          </p>
-
-          <p>Perbaiki harga</p> atau jumlah yang kosong atau salah. Pilih pembayar dan peserta untuk tiap menu. Isi 0 untuk biaya yang tidak terbaca hanya jika memang tidak ditagihkan.</p>
-
+        <section class="p-4 rounded-xl bg-primary-fixed/60 border border-primary/20 flex flex-col gap-2">
+          <strong class="text-sm font-bold text-on-primary-fixed">Periksa Hasil Pembacaan AI</strong>
+          <p class="text-xs text-on-primary-fixed/80">Pastikan nama menu, harga, pajak, dan diskon sudah sesuai dengan struk fisik sebelum menghitung.</p>
           {{ scan_form.token }}
-          {% if scan_form.token.errors %}
-            <div class="field-error">{{ scan_form.token.errors.0 }}</div>
-          {% endif %}
-
-          <label class="scan-confirm-check" for="{{ scan_form.reviewed.id_for_label }}">
+          {% if scan_form.token.errors %}<div class="field-error">{{ scan_form.token.errors.0 }}</div>{% endif %}
+          <label class="flex items-start gap-2 text-xs font-semibold text-on-primary-fixed cursor-pointer pt-1" for="{{ scan_form.reviewed.id_for_label }}">
             {{ scan_form.reviewed }}
             <span>Saya sudah memeriksa hasil pembacaan struk dan memperbaiki jika ada kekeliruan.</span>
           </label>
-          {% if scan_form.reviewed.errors %}
-            <div class="field-error" style="margin-top: 6px;">{{ scan_form.reviewed.errors.0 }}</div>
-          {% endif %}
+          {% if scan_form.reviewed.errors %}<div class="field-error">{{ scan_form.reviewed.errors.0 }}</div>{% endif %}
         </section>
       {% endif %}
 
       {% if bill_form.non_field_errors %}
-        <div class="alert alert-danger" role="alert">
+        <div class="p-4 rounded-xl bg-error-container text-on-error-container text-sm" role="alert">
           {% for err in bill_form.non_field_errors %}{{ err }}{% endfor %}
         </div>
       {% endif %}
 
       {% if items.non_form_errors %}
-        <div class="alert alert-danger" role="alert">
+        <div class="p-4 rounded-xl bg-error-container text-on-error-container text-sm" role="alert">
           {% for err in items.non_form_errors %}{{ err }}{% endfor %}
         </div>
       {% endif %}
@@ -118,165 +199,163 @@
         {% endfor %}
       </div>
 
-      <section class="card">
-        <div class="card-header">
-          <h2>Informasi Tagihan</h2>
-          <p class="card-sub">Atur mata uang dan siapa yang membayar lebih dulu.</p>
+      <section class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-on-surface">Informasi Tagihan</h2>
+          <p class="text-xs text-on-surface-variant">Atur mata uang dan siapa yang membayar lebih dulu.</p>
         </div>
-
-        <div class="form-row-2">
-          <div class="form-group">
-            <label for="{{ bill_form.currency.id_for_label }}">Mata Uang</label>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="{{ bill_form.currency.id_for_label }}" class="text-xs font-semibold text-on-surface-variant">Mata Uang</label>
             {{ bill_form.currency }}
             {% if bill_form.currency.errors %}<div class="field-error">{{ bill_form.currency.errors.0 }}</div>{% endif %}
           </div>
-
-          <div class="form-group">
-            <label for="{{ bill_form.payer_id.id_for_label }}">Yang Bayar Duluan</label>
+          <div class="flex flex-col gap-1">
+            <label for="{{ bill_form.payer_id.id_for_label }}" class="text-xs font-semibold text-on-surface-variant">Yang Bayar Duluan</label>
             {{ bill_form.payer_id }}
             {% if bill_form.payer_id.errors %}<div class="field-error">{{ bill_form.payer_id.errors.0 }}</div>{% endif %}
           </div>
         </div>
       </section>
 
-      <p>IDR menggunakan rupiah utuh; mata uang lain menggunakan desimal dengan titik. Persentase pajak menerima hingga dua angka desimal.</p>
-
-      <section class="card" data-formset="items" data-min="1" data-max="40">
-        <div class="card-header row-between">
+      <section class="flex flex-col gap-3" data-formset="items" data-min="1" data-max="40">
+        <div class="flex items-center justify-between px-1">
           <div>
-            <h2>Daftar Menu &amp; Pesanan</h2>
-            <p class="card-sub">Centang peserta yang ikut menikmati tiap menu.</p>
+            <h2 class="text-lg font-bold text-on-surface">Daftar Menu &amp; Pesanan</h2>
+            <p class="text-xs text-on-surface-variant">Centang peserta yang ikut menikmati tiap menu.</p>
           </div>
-          <button type="button" class="btn btn-secondary btn-sm" data-add>
-            + Tambah Menu
+          <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-primary text-on-primary text-xs font-bold shadow-sm shrink-0" data-add>
+            <span class="material-symbols-outlined text-[16px]">add</span>
+            <span>Tambah Menu</span>
           </button>
         </div>
 
         {{ items.management_form }}
 
-        <div class="items-list" data-rows>
+        <div class="flex flex-col gap-3" data-rows>
           {% for item_form in items %}
-            <div class="item-card" data-row>
+            <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-3" data-row>
               {% for hidden in item_form.hidden_fields %}{{ hidden }}{% endfor %}
               {% if item_form.id.errors %}<div class="field-error">{{ item_form.id.errors }}</div>{% endif %}
 
-              <div class="item-top">
-                <div class="form-group flex-2">
-                  <label for="{{ item_form.name.id_for_label }}">Nama Menu</label>
-                  {{ item_form.name }}
-                  {% if item_form.name.errors %}<div class="field-error">{{ item_form.name.errors.0 }}</div>{% endif %}
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex-1 grid grid-cols-6 gap-2">
+                  <div class="col-span-6 flex flex-col gap-1">
+                    <label for="{{ item_form.name.id_for_label }}" class="text-[11px] font-bold text-on-surface-variant">Nama Menu</label>
+                    {{ item_form.name }}
+                    {% if item_form.name.errors %}<div class="field-error">{{ item_form.name.errors.0 }}</div>{% endif %}
+                  </div>
+                  <div class="col-span-2 flex flex-col gap-1">
+                    <label for="{{ item_form.quantity.id_for_label }}" class="text-[11px] font-bold text-on-surface-variant">Qty</label>
+                    {{ item_form.quantity }}
+                    {% if item_form.quantity.errors %}<div class="field-error">{{ item_form.quantity.errors.0 }}</div>{% endif %}
+                  </div>
+                  <div class="col-span-4 flex flex-col gap-1">
+                    <label for="{{ item_form.price.id_for_label }}" class="text-[11px] font-bold text-on-surface-variant">Harga Satuan</label>
+                    {{ item_form.price }}
+                    {% if item_form.price.errors %}<div class="field-error">{{ item_form.price.errors.0 }}</div>{% endif %}
+                  </div>
                 </div>
-
-                <div class="form-group" style="width: 78px;">
-                  <label for="{{ item_form.quantity.id_for_label }}">Qty</label>
-                  {{ item_form.quantity }}
-                  {% if item_form.quantity.errors %}<div class="field-error">{{ item_form.quantity.errors.0 }}</div>{% endif %}
-                </div>
-
-                <div class="form-group flex-1">
-                  <label for="{{ item_form.price.id_for_label }}">Harga Satuan</label>
-                  {{ item_form.price }}
-                  {% if item_form.price.errors %}<div class="field-error">{{ item_form.price.errors.0 }}</div>{% endif %}
-                </div>
-
-                <button type="button" class="btn-icon-danger" data-remove title="Hapus menu" aria-label="Hapus menu">
-                  &times;
-                </button>
+                <button type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container/50 shrink-0 mt-4" data-remove title="Hapus menu" aria-label="Hapus menu">&times;</button>
               </div>
 
-              <div class="item-participants">
-                <div class="item-participants-header">
-                  <span>Dipesan oleh:</span>
-                  <button type="button" class="link-btn" data-select-all>Pilih Semua</button>
+              <div class="flex flex-col gap-2 pt-2 border-t border-outline-variant/25">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-bold text-on-surface-variant">Dipesan oleh:</span>
+                  <button type="button" class="text-[11px] font-bold text-primary hover:underline" data-select-all>Pilih Semua</button>
                 </div>
-                <div class="checkbox-pills">
-                  {{ item_form.participant_ids }}
-                </div>
-                {% if item_form.participant_ids.errors %}
-                  <div class="field-error">{{ item_form.participant_ids.errors.0 }}</div>
-                {% endif %}
+                <div class="checkbox-pills">{{ item_form.participant_ids }}</div>
+                {% if item_form.participant_ids.errors %}<div class="field-error">{{ item_form.participant_ids.errors.0 }}</div>{% endif %}
               </div>
             </div>
           {% endfor %}
         </div>
 
         <template data-empty-form>
-          <div class="item-card" data-row>
+          <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-3" data-row>
             {% for hidden in items.empty_form.hidden_fields %}{{ hidden }}{% endfor %}
-            <div class="item-top">
-              <div class="form-group flex-2">
-                <label for="{{ items.empty_form.name.id_for_label }}">Nama Menu</label>
-                {{ items.empty_form.name }}
+            <div class="flex items-start justify-between gap-2">
+              <div class="flex-1 grid grid-cols-6 gap-2">
+                <div class="col-span-6 flex flex-col gap-1">
+                  <label for="{{ items.empty_form.name.id_for_label }}" class="text-[11px] font-bold text-on-surface-variant">Nama Menu</label>
+                  {{ items.empty_form.name }}
+                </div>
+                <div class="col-span-2 flex flex-col gap-1">
+                  <label for="{{ items.empty_form.quantity.id_for_label }}" class="text-[11px] font-bold text-on-surface-variant">Qty</label>
+                  {{ items.empty_form.quantity }}
+                </div>
+                <div class="col-span-4 flex flex-col gap-1">
+                  <label for="{{ items.empty_form.price.id_for_label }}" class="text-[11px] font-bold text-on-surface-variant">Harga Satuan</label>
+                  {{ items.empty_form.price }}
+                </div>
               </div>
-              <div class="form-group" style="width: 78px;">
-                <label for="{{ items.empty_form.quantity.id_for_label }}">Qty</label>
-                {{ items.empty_form.quantity }}
-              </div>
-              <div class="form-group flex-1">
-                <label for="{{ items.empty_form.price.id_for_label }}">Harga Satuan</label>
-                {{ items.empty_form.price }}
-              </div>
-              <button type="button" class="btn-icon-danger" data-remove title="Hapus menu" aria-label="Hapus menu">
-                &times;
-              </button>
+              <button type="button" class="w-8 h-8 rounded-full flex items-center justify-center text-on-surface-variant hover:text-error hover:bg-error-container/50 shrink-0 mt-4" data-remove title="Hapus menu" aria-label="Hapus menu">&times;</button>
             </div>
-            <div class="item-participants">
-              <div class="item-participants-header">
-                <span>Dipesan oleh:</span>
-                <button type="button" class="link-btn" data-select-all>Pilih Semua</button>
+            <div class="flex flex-col gap-2 pt-2 border-t border-outline-variant/25">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold text-on-surface-variant">Dipesan oleh:</span>
+                <button type="button" class="text-[11px] font-bold text-primary hover:underline" data-select-all>Pilih Semua</button>
               </div>
-              <div class="checkbox-pills">
-                {{ items.empty_form.participant_ids }}
-              </div>
+              <div class="checkbox-pills">{{ items.empty_form.participant_ids }}</div>
             </div>
           </div>
         </template>
       </section>
 
-      <section class="card">
-        <div class="card-header">
-          <h2>Biaya Tambahan &amp; Diskon</h2>
-          <p class="card-sub">Isi 0 jika tidak ada. Dibagi proporsional sesuai pesanan.</p>
+      <section class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-3">
+        <div>
+          <h2 class="text-lg font-bold text-on-surface">Biaya Tambahan &amp; Diskon</h2>
+          <p class="text-xs text-on-surface-variant">Isi 0 jika tidak ada. Dibagi proporsional sesuai pesanan.</p>
         </div>
-
-        <div class="form-row-2" style="margin-bottom: 12px;">
-          <div class="form-group">
-            <label for="{{ bill_form.tax_mode.id_for_label }}">Jenis Pajak</label>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="flex flex-col gap-1">
+            <label for="{{ bill_form.tax_mode.id_for_label }}" class="text-xs font-semibold text-on-surface-variant">Jenis Pajak</label>
             {{ bill_form.tax_mode }}
             {% if bill_form.tax_mode.errors %}<div class="field-error">{{ bill_form.tax_mode.errors.0 }}</div>{% endif %}
           </div>
-
-          <div class="form-group">
-            <label for="{{ bill_form.tax.id_for_label }}">Pajak (Tax)</label>
+          <div class="flex flex-col gap-1">
+            <label for="{{ bill_form.tax.id_for_label }}" class="text-xs font-semibold text-on-surface-variant">Pajak (Tax)</label>
             {{ bill_form.tax }}
             {% if bill_form.tax.errors %}<div class="field-error">{{ bill_form.tax.errors.0 }}</div>{% endif %}
           </div>
-        </div>
-
-        <div class="form-row-2">
-          <div class="form-group">
-            <label for="{{ bill_form.service_charge.id_for_label }}">Biaya Layanan</label>
+          <div class="flex flex-col gap-1">
+            <label for="{{ bill_form.service_charge.id_for_label }}" class="text-xs font-semibold text-on-surface-variant">Biaya Layanan</label>
             {{ bill_form.service_charge }}
             {% if bill_form.service_charge.errors %}<div class="field-error">{{ bill_form.service_charge.errors.0 }}</div>{% endif %}
           </div>
-
-          <div class="form-group">
-            <label for="{{ bill_form.discount.id_for_label }}">Diskon</label>
+          <div class="flex flex-col gap-1">
+            <label for="{{ bill_form.discount.id_for_label }}" class="text-xs font-semibold text-on-surface-variant">Diskon</label>
             {{ bill_form.discount }}
             {% if bill_form.discount.errors %}<div class="field-error">{{ bill_form.discount.errors.0 }}</div>{% endif %}
           </div>
         </div>
       </section>
 
-      <div class="sticky-actions">
-        <button type="submit" class="btn btn-primary btn-lg btn-block">
-          Hitung Pembagian
+      <div class="flex flex-col gap-2">
+        <button type="submit" class="w-full h-14 rounded-full bg-primary text-on-primary text-sm font-bold shadow-lg active:scale-95 transition-all flex items-center justify-center gap-2 hover:brightness-110">
+          <span class="material-symbols-outlined text-[22px]">calculate</span>
+          <span>Hitung Pembagian</span>
         </button>
+        <a href="{% url 'bills:index' %}" class="text-center text-xs font-semibold text-primary hover:underline py-1">Mulai tagihan baru</a>
       </div>
     </form>
-    <p><a href="{% url 'bills:index' %}">Mulai tagihan baru</a></p>
   </main>
 
   <script src="{% static 'bills/harness/editor.js' %}" defer></script>
+  <script>
+    (() => {
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-icon');
+      if (!btn || !icon) return;
+      const sync = () => { icon.textContent = document.documentElement.classList.contains('dark') ? 'light_mode' : 'dark_mode'; };
+      btn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        document.documentElement.classList.toggle('light', !isDark);
+        try { localStorage.setItem('bagirata-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        sync();
+      });
+      sync();
+    })();
+  </script>
 </body>
 </html>

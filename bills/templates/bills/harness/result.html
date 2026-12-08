@@ -1,121 +1,170 @@
 {% load static %}<!doctype html>
-<html lang="id">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Hasil Pembagian — BagiRata</title>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link
-            href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-            rel="stylesheet"
-        />
-        <link rel="stylesheet" href="{% static 'bills/harness/style.css' %}" />
-    </head>
-    <body>
-        <header class="topbar">
-            <div class="topbar-inner">
-                <a href="{% url 'bills:index' %}" class="brand">
-                    <span class="brand-dot"></span>
-                    BagiRata
-                </a>
-                <span class="stepper">
-                    <span class="step done">1. Peserta</span>
-                    <span class="step done">2. Menu</span>
-                    <span class="step active">3. Hasil</span>
-                </span>
+<html class="light" lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Hasil Pembagian — BagiRata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'on-surface-variant': '#494552',
+            'on-primary': '#ffffff',
+            'surface-container-high': '#e9e6fb',
+            'on-primary-fixed': '#24005a',
+            'on-primary-fixed-variant': '#533098',
+            'secondary-container': '#e5eb3e',
+            'on-surface': '#1a1a29',
+            'surface-container-low': '#f5f2ff',
+            'surface-container-lowest': '#ffffff',
+            'surface': '#fcf8ff',
+            'primary': '#6947af',
+            'outline-variant': '#cbc3d4'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; vertical-align: middle; }
+    html.dark body, html.dark .bg-surface { background-color: #0f172a !important; color: #f8fafc !important; }
+    html.dark header { background-color: rgba(15, 23, 42, 0.88) !important; border-bottom: 1px solid #1e293b; }
+    html.dark .bg-surface-container-lowest { background-color: #1e293b !important; }
+    html.dark .bg-surface-container-low, html.dark .bg-surface-container-low\/60 { background-color: #0f172a !important; }
+    html.dark .bg-surface-container-high { background-color: #334155 !important; }
+    html.dark .text-on-surface { color: #f8fafc !important; }
+    html.dark .text-on-surface-variant { color: #94a3b8 !important; }
+    html.dark .text-primary { color: #c4b5fd !important; }
+    html.dark .border-outline-variant\/25 { border-color: #334155 !important; }
+    html.dark .bg-secondary-container, html.dark .bg-secondary-container * { color: #1c1d00 !important; }
+  </style>
+  <script>
+    try {
+      if (localStorage.getItem('bagirata-theme') === 'dark') {
+        document.documentElement.classList.remove('light');
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+
+  <header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+    <div class="max-w-md mx-auto h-16 px-4 flex items-center justify-between gap-2">
+      <a href="{% url 'bills:index' %}" class="flex items-center gap-2 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary text-lg font-bold">B</div>
+        <span class="text-lg text-on-surface font-bold">BagiRata</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <button type="button" id="theme-toggle" aria-label="Ganti tema" class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[16px]" id="theme-icon">dark_mode</span>
+        </button>
+        <nav class="flex items-center gap-1" aria-label="Tahapan">
+          <a href="{% url 'bills:manual' %}" class="px-2 py-1 rounded-full bg-secondary-container text-on-surface text-[11px] font-bold hover:brightness-95 active:scale-95 transition-all">1. Peserta</a>
+          <button type="submit" form="back-to-edit-form" class="px-2 py-1 rounded-full bg-secondary-container text-on-surface text-[11px] font-bold hover:brightness-95 active:scale-95 transition-all cursor-pointer">2. Menu</button>
+          <span class="px-2 py-1 rounded-full bg-primary text-on-primary text-[11px] font-bold">3. Hasil</span>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-md mx-auto pt-20 pb-14 px-4 flex flex-col gap-6">
+    <section class="bg-gradient-to-br from-primary to-on-primary-fixed-variant p-6 rounded-xl shadow-md text-on-primary flex flex-col gap-3">
+      <span class="text-[11px] font-bold uppercase tracking-wider text-on-primary">Ringkasan Tagihan</span>
+      <h1 class="text-3xl font-extrabold text-on-primary tabular-nums">{{ display_totals.total }}</h1>
+      <p class="text-sm text-on-primary">Dibayar lebih dulu oleh <strong class="font-bold">{{ payer_name }}</strong></p>
+      <div class="flex flex-wrap gap-2 pt-1">
+        <span class="px-3 py-1 rounded-full bg-on-primary-fixed/60 text-on-primary text-[11px] font-bold tabular-nums">Subtotal: {{ display_totals.subtotal }}</span>
+        <span class="px-3 py-1 rounded-full bg-on-primary-fixed/60 text-on-primary text-[11px] font-bold tabular-nums">Pajak: {{ display_totals.tax }}</span>
+        <span class="px-3 py-1 rounded-full bg-on-primary-fixed/60 text-on-primary text-[11px] font-bold tabular-nums">Layanan: {{ display_totals.service_charge }}</span>
+        <span class="px-3 py-1 rounded-full bg-on-primary-fixed/60 text-on-primary text-[11px] font-bold tabular-nums">Diskon: -{{ display_totals.discount }}</span>
+      </div>
+    </section>
+
+    <section class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-on-surface">Rincian Transfer</h2>
+          <p class="text-xs text-on-surface-variant">Siapa transfer berapa ke {{ payer_name }}.</p>
+        </div>
+        <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-secondary-container text-on-surface text-xs font-bold hover:brightness-105 active:scale-95 transition-all shrink-0" id="copy-summary-btn">
+          <span class="material-symbols-outlined text-[16px]">content_copy</span>
+          <span>Salin Rincian</span>
+        </button>
+      </div>
+
+      {% if result_transfers %}
+        <div class="flex flex-col gap-2">
+          {% for t in result_transfers %}
+          <div class="p-3 rounded-xl bg-surface-container-low/60 flex items-center justify-between">
+            <div class="flex items-center gap-2 text-sm font-bold text-on-surface">
+              <span>{{ t.sender }}</span>
+              <span class="material-symbols-outlined text-primary text-[18px]">arrow_forward</span>
+              <span>{{ t.recipient }}</span>
             </div>
-        </header>
+            <div class="text-sm font-bold text-primary tabular-nums">{{ t.display_amount }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-sm text-on-surface-variant">Semua tagihan ditanggung pembayar utama. Tidak perlu ada transfer.</p>
+      {% endif %}
+    </section>
 
-        <main class="container">
-            <section class="result-hero">
-                <span class="result-label">Ringkasan Tagihan</span>
-                <h1 class="result-total">{{ display_totals.total }}</h1>
-                <p class="result-payer">Dibayar lebih dulu oleh <strong>{{ payer_name }}</strong></p>
+    <section class="flex flex-col gap-3">
+      <div class="px-1">
+        <h2 class="text-lg font-bold text-on-surface">Rincian Per Orang</h2>
+        <p class="text-xs text-on-surface-variant">Detail pesanan dan porsi pajak/layanan tiap peserta.</p>
+      </div>
 
-                <div class="result-meta-pills">
-                    <span>Subtotal: {{ display_totals.subtotal }}</span>
-                    <span>Pajak: {{ display_totals.tax }}</span>
-                    <span>Layanan: {{ display_totals.service_charge }}</span>
-                    <span>Diskon: -{{ display_totals.discount }}</span>
-                </div>
-            </section>
+      <div class="flex flex-col gap-3">
+        {% for person in result_people %}
+        <div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-2">
+          <div class="flex items-center justify-between">
+            <strong class="text-sm font-bold text-on-surface">{{ person.name }}</strong>
+            <span class="text-lg font-bold text-primary tabular-nums">{{ person.display.final_share }}</span>
+          </div>
+          <ul class="flex flex-col gap-1 py-2 border-y border-outline-variant/25 text-sm text-on-surface-variant">
+            {% for item in person.items %}
+            <li class="flex items-center justify-between">
+              <span>{{ item.name }}</span>
+              <span class="tabular-nums text-on-surface">{{ item.display_amount }}</span>
+            </li>
+            {% endfor %}
+          </ul>
+          <div class="flex flex-wrap gap-2 text-[11px] font-semibold text-on-surface-variant tabular-nums">
+            <span>Subtotal: {{ person.display.item_subtotal }}</span>
+            <span>• Pajak: {{ person.display.tax_share }}</span>
+            <span>• Layanan: {{ person.display.service_share }}</span>
+            <span>• Diskon: -{{ person.display.discount_share }}</span>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
 
-            <section class="card">
-                <div class="card-header row-between">
-                    <div>
-                        <h2>Rincian Transfer</h2>
-                        <p class="card-sub">Siapa transfer berapa ke {{ payer_name }}.</p>
-                    </div>
-                    <button type="button" class="btn btn-secondary btn-sm" id="copy-summary-btn">Salin Rincian</button>
-                </div>
+    <div class="grid grid-cols-2 gap-3">
+      <form method="post" action="{% url 'bills:edit' %}" id="back-to-edit-form">
+        {% csrf_token %}
+        <div style="display: none">
+          {{ participants.management_form }} {{ items.management_form }}
+          {% for field in draft_fields %}{{ field.as_hidden }}{% endfor %}
+          {% if scan_form %}{{ scan_form.token.as_hidden }}{% endif %}
+        </div>
+        <button type="submit" class="w-full h-12 rounded-full bg-surface-container-high text-on-surface text-sm font-semibold hover:brightness-95 active:scale-95 transition-all">Ubah Tagihan</button>
+      </form>
+      <a href="{% url 'bills:index' %}" class="h-12 rounded-full bg-secondary-container text-on-surface text-sm font-bold flex items-center justify-center shadow-md">Buat Baru</a>
+    </div>
 
-                {% if result_transfers %}
-                <div class="transfer-list">
-                    {% for t in result_transfers %}
-                    <div class="transfer-item">
-                        <div class="transfer-parties">
-                            <strong>{{ t.sender }}</strong>
-                            <span class="arrow">&rarr;</span>
-                            <strong>{{ t.recipient }}</strong>
-                        </div>
-                        <div class="transfer-amount">{{ t.display_amount }}</div>
-                    </div>
-                    {% endfor %}
-                </div>
-                {% else %}
-                <p class="empty-note">Semua tagihan ditanggung pembayar utama. Tidak perlu ada transfer.</p>
-                {% endif %}
-            </section>
-
-            <section class="card">
-                <div class="card-header">
-                    <h2>Rincian Per Orang</h2>
-                    <p class="card-sub">Detail pesanan dan porsi pajak/layanan tiap peserta.</p>
-                </div>
-
-                <div class="person-list">
-                    {% for person in result_people %}
-                    <div class="person-card">
-                        <div class="person-header">
-                            <strong>{{ person.name }}</strong>
-                            <span class="person-total">{{ person.display.final_share }}</span>
-                        </div>
-
-                        <ul class="person-items">
-                            {% for item in person.items %}
-                            <li>
-                                <span>{{ item.name }}</span>
-                                <span>{{ item.display_amount }}</span>
-                            </li>
-                            {% endfor %}
-                        </ul>
-
-                        <div class="person-breakdown">
-                            <span>Subtotal: {{ person.display.item_subtotal }}</span>
-                            <span>Pajak: {{ person.display.tax_share }}</span>
-                            <span>Layanan: {{ person.display.service_share }}</span>
-                            <span>Diskon: -{{ person.display.discount_share }}</span>
-                        </div>
-                    </div>
-                    {% endfor %}
-                </div>
-            </section>
-
-            <div class="result-actions">
-                <form method="post" action="{% url 'bills:edit' %}" style="flex: 1">
-                    {% csrf_token %}
-                    <div style="display: none">
-                        {{ participants.management_form }} {{ items.management_form }} {% for field in draft_fields %}{{
-                        field.as_hidden }}{% endfor %} {% if scan_form %}{{ scan_form.token.as_hidden }}{% endif %}
-                    </div>
-                    <button type="submit" class="btn btn-secondary btn-block">Ubah Tagihan</button>
-                </form>
-
-                <a href="{% url 'bills:index' %}" class="btn btn-primary" style="flex: 1"> Buat Baru </a>
-            </div>
-
-            <textarea id="clipboard-source" style="position: absolute; left: -9999px" readonly>
+    <textarea id="clipboard-source" style="position: absolute; left: -9999px" readonly>
 Tagihan: Patungan
 Total: {{ display_totals.total }} (Dibayar {{ payer_name }})
 
@@ -126,27 +175,38 @@ Rincian Transfer:
 Rincian Per Orang:
 {% for p in result_people %}- {{ p.name }}: {{ p.display.final_share }}
 {% endfor %}</textarea>
-        </main>
+  </main>
 
-        <script>
-            document.getElementById("copy-summary-btn")?.addEventListener("click", async function () {
-                const text = document.getElementById("clipboard-source").value.trim();
-                try {
-                    await navigator.clipboard.writeText(text);
-                    const orig = this.textContent;
-                    this.textContent = "Tersalin!";
-                    setTimeout(() => {
-                        this.textContent = orig;
-                    }, 2000);
-                } catch (err) {
-                    const source = document.getElementById("clipboard-source");
-                    source.style.position = "static";
-                    source.style.left = "auto";
-                    source.focus();
-                    source.select();
-                    alert("Gagal menyalin otomatis. Salin teks yang dipilih secara manual.");
-                }
-            });
-        </script>
-    </body>
+  <script>
+    document.getElementById("copy-summary-btn")?.addEventListener("click", async function () {
+      const text = document.getElementById("clipboard-source").value.trim();
+      try {
+        await navigator.clipboard.writeText(text);
+        const orig = this.textContent;
+        this.textContent = "Tersalin!";
+        setTimeout(() => { this.textContent = orig; }, 2000);
+      } catch (err) {
+        const source = document.getElementById("clipboard-source");
+        source.style.position = "static";
+        source.style.left = "auto";
+        source.focus();
+        source.select();
+        alert("Gagal menyalin otomatis. Salin teks yang dipilih secara manual.");
+      }
+    });
+    (() => {
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-icon');
+      if (!btn || !icon) return;
+      const sync = () => { icon.textContent = document.documentElement.classList.contains('dark') ? 'light_mode' : 'dark_mode'; };
+      btn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        document.documentElement.classList.toggle('light', !isDark);
+        try { localStorage.setItem('bagirata-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        sync();
+      });
+      sync();
+    })();
+  </script>
+</body>
 </html>

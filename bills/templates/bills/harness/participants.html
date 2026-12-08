@@ -1,92 +1,177 @@
 {% load static %}<!doctype html>
-<html lang="id">
-    <head>
-        <meta charset="utf-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Peserta Patungan — BagiRata</title>
-        <link rel="stylesheet" href="{% static 'bills/harness/style.css' %}" />
-    </head>
-    <body>
-        <header class="topbar">
-            <div class="topbar-inner">
-                <a href="{% url 'bills:index' %}" class="brand">BagiRata</a>
-                <nav class="stepper" aria-label="Tahapan">
-                    <span class="step active">1. Peserta</span>
-                    <span class="step">2. Menu</span>
-                    <span class="step">3. Hasil</span>
-                </nav>
+<html class="light" lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Peserta Patungan — BagiRata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'on-surface-variant': '#494552',
+            'on-primary': '#ffffff',
+            'surface-container-high': '#e9e6fb',
+            'error': '#ba1a1a',
+            'primary-fixed': '#eaddff',
+            'on-primary-fixed': '#24005a',
+            'secondary-container': '#e5eb3e',
+            'on-surface': '#1a1a29',
+            'surface-container-low': '#f5f2ff',
+            'surface-container-lowest': '#ffffff',
+            'surface': '#fcf8ff',
+            'primary': '#6947af',
+            'outline-variant': '#cbc3d4'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; vertical-align: middle; }
+    [data-formset="participants"] input[type="text"] {
+      width: 100%; border-radius: 0.5rem; border: 1px solid rgba(203, 195, 212, 0.7);
+      background: #ffffff; padding: 0.5rem 0.75rem; font-size: 0.875rem; color: #1a1a29;
+    }
+    [data-formset="participants"] input[type="text"]:focus {
+      outline: none; border-color: #6947af; box-shadow: 0 0 0 2px rgba(105, 71, 175, 0.2);
+    }
+    .errorlist { color: #ba1a1a; font-size: 0.75rem; margin-top: 0.25rem; list-style: none; padding: 0; }
+    html.dark body, html.dark .bg-surface { background-color: #0f172a !important; color: #f8fafc !important; }
+    html.dark header { background-color: rgba(15, 23, 42, 0.88) !important; border-bottom: 1px solid #1e293b; }
+    html.dark .bg-surface-container-lowest { background-color: #1e293b !important; }
+    html.dark .bg-surface-container-low, html.dark .bg-surface-container-low\/60 { background-color: #0f172a !important; }
+    html.dark .bg-surface-container-high { background-color: #334155 !important; }
+    html.dark .text-on-surface { color: #f8fafc !important; }
+    html.dark .text-on-surface-variant { color: #94a3b8 !important; }
+    html.dark .text-primary { color: #c4b5fd !important; }
+    html.dark .border-outline-variant\/30, html.dark .border-outline-variant\/50 { border-color: #334155 !important; }
+    html.dark [data-formset="participants"] input[type="text"] { background-color: #0f172a !important; color: #f8fafc !important; border-color: #334155 !important; }
+    html.dark .bg-secondary-container, html.dark .bg-secondary-container * { color: #1c1d00 !important; }
+  </style>
+  <script>
+    try {
+      if (localStorage.getItem('bagirata-theme') === 'dark') {
+        document.documentElement.classList.remove('light');
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+
+  <header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+    <div class="max-w-md mx-auto h-16 px-4 flex items-center justify-between gap-2">
+      <a href="{% url 'bills:index' %}" class="flex items-center gap-2 shrink-0">
+        <div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary text-lg font-bold">B</div>
+        <span class="text-lg text-on-surface font-bold">BagiRata</span>
+      </a>
+      <div class="flex items-center gap-2">
+        <button type="button" id="theme-toggle" aria-label="Ganti tema" class="w-8 h-8 rounded-full bg-surface-container-high text-on-surface flex items-center justify-center shrink-0">
+          <span class="material-symbols-outlined text-[16px]" id="theme-icon">dark_mode</span>
+        </button>
+        <nav class="flex items-center gap-1" aria-label="Tahapan">
+          <span class="px-2 py-1 rounded-full bg-primary text-on-primary text-[11px] font-bold">1. Peserta</span>
+          <span class="px-2 py-1 rounded-full bg-surface-container-high text-on-surface-variant text-[11px] font-bold">2. Menu</span>
+          <span class="px-2 py-1 rounded-full bg-surface-container-high text-on-surface-variant text-[11px] font-bold">3. Hasil</span>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-md mx-auto pt-20 pb-12 px-4 flex flex-col gap-6">
+    <div>
+      <h1 class="text-2xl font-bold text-on-surface tracking-tight">Siapa saja yang ikut?</h1>
+      <p class="text-sm text-on-surface-variant mt-1">Masukkan 2 sampai 12 nama peserta sebelum mengisi daftar menu tagihan.</p>
+    </div>
+
+    <form method="post" action="{% url 'bills:manual' %}" class="flex flex-col gap-6">
+      {% csrf_token %}
+
+      <section class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-4" data-formset="participants" data-min="2" data-max="12">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="text-base font-bold text-on-surface block">Daftar Peserta</span>
+            <p class="text-xs text-on-surface-variant">Setiap nama peserta harus berbeda (unik).</p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-[11px] font-bold shrink-0">Min 2 • Maks 12</span>
+        </div>
+
+        {{ participants.management_form }}
+        {{ participants.non_form_errors }}
+
+        <div class="flex flex-col gap-3" data-rows>
+          {% for form in participants %}
+          <div class="p-3 rounded-xl bg-surface-container-low/60 border border-outline-variant/30 flex flex-col gap-2" data-row>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-primary">Peserta #<span data-row-num>{{ forloop.counter }}</span></span>
+              <button type="button" class="text-xs font-bold text-error hover:underline disabled:opacity-35" data-remove>Hapus</button>
             </div>
-        </header>
-
-        <main class="container">
-            <div class="page-header">
-                <h1>Siapa saja yang ikut?</h1>
-                <p>Masukkan 2 sampai 12 nama peserta sebelum mengisi daftar menu tagihan.</p>
+            {{ form.id }}
+            <div class="flex flex-col gap-1">
+              <label for="{{ form.name.id_for_label }}" class="text-xs font-semibold text-on-surface-variant">Nama peserta</label>
+              {{ form.name }}
+              {{ form.id.errors }}
+              {{ form.name.errors }}
             </div>
+          </div>
+          {% endfor %}
+        </div>
 
-            <form method="post" action="{% url 'bills:manual' %}">
-                {% csrf_token %}
+        <button type="button" class="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-full bg-primary-fixed text-on-primary-fixed text-sm font-bold hover:brightness-95 active:scale-95 transition-all disabled:opacity-40" data-add>
+          <span class="material-symbols-outlined text-[18px]">person_add</span>
+          <span>Tambah Peserta</span>
+        </button>
 
-                <section class="card" data-formset="participants" data-min="2" data-max="12">
-                    <div class="card-title">
-                        <span>Daftar Peserta</span>
-                        <span class="brand-badge">Min 2 • Maks 12</span>
-                    </div>
-                    <p class="card-subtitle">Setiap nama peserta harus berbeda (unik).</p>
+        <template data-empty-form>
+          <div class="p-3 rounded-xl bg-surface-container-low/60 border border-outline-variant/30 flex flex-col gap-2" data-row>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-primary">Peserta #<span data-row-num></span></span>
+              <button type="button" class="text-xs font-bold text-error hover:underline disabled:opacity-35" data-remove>Hapus</button>
+            </div>
+            {{ participants.empty_form.id }}
+            <div class="flex flex-col gap-1">
+              <label for="{{ participants.empty_form.name.id_for_label }}" class="text-xs font-semibold text-on-surface-variant">Nama peserta</label>
+              {{ participants.empty_form.name }}
+            </div>
+          </div>
+        </template>
+      </section>
 
-                    {{ participants.management_form }}
-                    {{ participants.non_form_errors }}
+      <div class="flex flex-col gap-2">
+        <button type="submit" class="w-full h-14 rounded-full bg-secondary-container text-on-surface text-sm font-bold shadow-md active:scale-95 transition-all flex items-center justify-center gap-2 hover:brightness-105">
+          <span>Lanjut ke Detail Tagihan</span>
+          <span class="material-symbols-outlined text-[20px]">arrow_forward</span>
+        </button>
+        <a href="{% url 'bills:index' %}" class="w-full h-12 rounded-full bg-surface-container-lowest border border-outline-variant/50 text-on-surface text-sm font-semibold flex items-center justify-center shadow-sm">
+          Batal &amp; Kembali ke Awal
+        </a>
+      </div>
+    </form>
+  </main>
 
-                    <div class="row-list" data-rows>
-                        {% for form in participants %}
-                        <div class="row-card" data-row>
-                            <div class="row-card-header">
-                                <span class="row-badge">Peserta #<span data-row-num>{{ forloop.counter }}</span></span>
-                                <button type="button" class="btn btn-ghost-danger" data-remove>Hapus</button>
-                            </div>
-                            {{ form.id }}
-                            <div class="field">
-                                <label for="{{ form.name.id_for_label }}">Nama peserta</label>
-                                {{ form.name }}
-                                {{ form.id.errors }}
-                                {{ form.name.errors }}
-                            </div>
-                        </div>
-                        {% endfor %}
-                    </div>
-
-                    <div style="margin-top: 14px;">
-                        <button type="button" class="btn btn-secondary btn-block" data-add>
-                            + Tambah Peserta
-                        </button>
-                    </div>
-
-                    <template data-empty-form>
-                        <div class="row-card" data-row>
-                            <div class="row-card-header">
-                                <span class="row-badge">Peserta #<span data-row-num></span></span>
-                                <button type="button" class="btn btn-ghost-danger" data-remove>Hapus</button>
-                            </div>
-                            {{ participants.empty_form.id }}
-                            <div class="field">
-                                <label for="{{ participants.empty_form.name.id_for_label }}">Nama peserta</label>
-                                {{ participants.empty_form.name }}
-                            </div>
-                        </div>
-                    </template>
-                </section>
-
-                <div class="actions-stack">
-                    <button type="submit" class="btn btn-primary btn-block">
-                        Lanjut ke Detail Tagihan →
-                    </button>
-                    <a href="{% url 'bills:index' %}" class="btn btn-secondary btn-block">
-                        Batal &amp; Kembali ke Awal
-                    </a>
-                </div>
-            </form>
-        </main>
-
-        <script src="{% static 'bills/harness/editor.js' %}" defer></script>
-    </body>
+  <script src="{% static 'bills/harness/editor.js' %}" defer></script>
+  <script>
+    (() => {
+      const btn = document.getElementById('theme-toggle');
+      const icon = document.getElementById('theme-icon');
+      if (!btn || !icon) return;
+      const sync = () => { icon.textContent = document.documentElement.classList.contains('dark') ? 'light_mode' : 'dark_mode'; };
+      btn.addEventListener('click', () => {
+        const isDark = document.documentElement.classList.toggle('dark');
+        document.documentElement.classList.toggle('light', !isDark);
+        try { localStorage.setItem('bagirata-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        sync();
+      });
+      sync();
+    })();
+  </script>
+</body>
 </html>
