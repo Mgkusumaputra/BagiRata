@@ -162,7 +162,27 @@
             <span>• Layanan: {{ person.display.service_share }}</span>
             <span>• Diskon: -{{ person.display.discount_share }}</span>
           </div>
-        </div>
+
+          <form method="post" action="{% url 'bills:invoice' %}" class="invoice-open-form pt-2 mt-1 border-t border-outline-variant/25">
+            {% csrf_token %}
+            <input type="hidden" name="event_name" class="sync-event-name" value="Makan Bareng">
+            <input type="hidden" name="bank_name" class="sync-bank-name" value="">
+            <input type="hidden" name="account_number" class="sync-account-number" value="">
+            <input type="hidden" name="account_holder" class="sync-account-holder" value="{{ payer_name }}">
+            <input type="hidden" name="person_name" value="{{ person.name }}">
+            <input type="hidden" name="payer_name" value="{{ payer_name }}">
+            <input type="hidden" name="item_subtotal" value="{{ person.display.item_subtotal }}">
+            <input type="hidden" name="tax_share" value="{{ person.display.tax_share }}">
+            <input type="hidden" name="service_share" value="{{ person.display.service_share }}">
+            <input type="hidden" name="discount_share" value="{{ person.display.discount_share }}">
+            <input type="hidden" name="final_share" value="{{ person.display.final_share }}">
+            <textarea name="items_raw" class="hidden">{% for item in person.items %}{{ item.name }}||{{ item.display_amount }}
+{% endfor %}</textarea>
+            <button type="submit" class="w-full py-2 px-3 rounded-xl bg-surface-container-high text-on-surface text-xs font-bold flex items-center justify-center gap-1.5 hover:brightness-95 active:scale-95 transition-all cursor-pointer">
+              <span class="material-symbols-outlined text-[16px] text-primary">receipt_long</span>
+              <span>Lihat Kuitansi & Share WA</span>
+            </button>
+          </form>
         {% endfor %}
       </div>
     </section>
@@ -241,6 +261,20 @@ Rincian Per Orang:
         });
       });
     })();
+    // Sinkronisasi data rekening & nama acara saat buka kuitansi peserta
+    document.querySelectorAll('.invoice-open-form').forEach(form => {
+      form.addEventListener('submit', () => {
+        const eventVal = document.getElementById('input-event-name')?.value.trim();
+        const bankVal = document.getElementById('input-bank-name')?.value.trim();
+        const accNumVal = document.getElementById('input-account-number')?.value.trim();
+        const accHolderVal = document.getElementById('input-account-holder')?.value.trim();
+
+        if (eventVal) form.querySelector('.sync-event-name').value = eventVal;
+        if (bankVal) form.querySelector('.sync-bank-name').value = bankVal;
+        if (accNumVal) form.querySelector('.sync-account-number').value = accNumVal;
+        if (accHolderVal) form.querySelector('.sync-account-holder').value = accHolderVal;
+      });
+    });
   </script>
 </body>
 </html>
