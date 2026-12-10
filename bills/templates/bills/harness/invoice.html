@@ -59,10 +59,10 @@
 
   <header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
     <div class="max-w-md mx-auto h-16 px-4 flex items-center justify-between">
-      <button type="button" onclick="history.back()" class="inline-flex items-center gap-2 text-sm font-bold text-on-surface hover:text-primary transition-colors">
+      <a href="{% url 'bills:calculate' %}" class="inline-flex items-center gap-2 text-sm font-bold text-on-surface hover:text-primary transition-colors">
         <span class="material-symbols-outlined text-[20px]">arrow_back</span>
         <span>Rincian Tagihan</span>
-      </button>
+      </a>
       <span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-surface text-[11px] font-bold">Kuitansi Personal</span>
     </div>
   </header>
