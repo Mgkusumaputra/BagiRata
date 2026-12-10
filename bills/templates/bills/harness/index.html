@@ -55,6 +55,8 @@
     html.dark .text-on-surface { color: #f8fafc !important; }
     html.dark .text-on-surface-variant { color: #94a3b8 !important; }
     html.dark .text-primary { color: #c4b5fd !important; }
+    html.dark .text-secondary { color: #e5eb3e !important; }
+    html.dark .bg-secondary-fixed\/50 { background-color: rgba(229, 235, 62, 0.16) !important; }
     html.dark .bg-secondary-container, html.dark .bg-secondary-container * { color: #1c1d00 !important; }
   </style>
   <script>
@@ -93,7 +95,7 @@
       </div>
     {% endif %}
 
-    <div class="flex items-center justify-between bg-primary-fixed/60 px-3 py-2 rounded-xl shadow-sm">
+    <a href="{% url 'bills:manual' %}" class="flex items-center justify-between bg-primary-fixed/60 px-3 py-2 rounded-xl shadow-sm hover:brightness-95 active:scale-[0.99] transition-all">
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-7 h-7 rounded-lg bg-primary-container text-white flex items-center justify-center shrink-0">
           <span class="material-symbols-outlined text-[18px]">document_scanner</span>
@@ -101,7 +103,7 @@
         <p class="text-xs font-semibold text-on-primary-fixed truncate">Scan foto struk otomatis pakai Gemini AI!</p>
       </div>
       <span class="material-symbols-outlined text-primary text-[18px] shrink-0">arrow_forward</span>
-    </div>
+    </a>
 
     <section class="relative overflow-hidden bg-gradient-to-br from-surface-container-lowest via-surface-container-low to-surface-container-high p-6 rounded-xl shadow-md flex flex-col gap-4">
       <div class="inline-flex items-center gap-1 self-start px-3 py-1 rounded-full bg-primary text-on-primary text-[11px] font-bold">
@@ -165,7 +167,7 @@
           </div>
           <div>
             <strong class="text-sm font-bold text-on-surface block">4. Hasil Siap Bagikan</strong>
-            <p class="text-xs text-on-surface-variant">Ringkasan transfer lengkap tinggal salin ke grup WhatsApp.</p>
+            <p class="text-xs text-on-surface-variant">Ringkasan transfer lengkap tinggal forward ke grup WhatsApp.</p>
           </div>
         </div>
       </div>
@@ -186,6 +188,15 @@
       });
       sync();
     })();
+
+    // Reset info acara & rekening setiap kali kembali ke halaman awal / mulai tagihan baru
+    try {
+      localStorage.removeItem('bagirata-event-name');
+      localStorage.removeItem('bagirata-bank-name');
+      localStorage.removeItem('bagirata-account-number');
+      localStorage.removeItem('bagirata-account-holder');
+    } catch (e) {}
+
   </script>
 </body>
 </html>

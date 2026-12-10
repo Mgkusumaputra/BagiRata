@@ -216,6 +216,11 @@
       <a href="{% url 'bills:index' %}" class="h-12 rounded-full bg-secondary-container text-on-surface text-sm font-bold flex items-center justify-center shadow-md">Buat Baru</a>
     </div>
 
+    <footer class="pt-2 pb-4 text-center flex flex-col items-center gap-1">
+      <p class="text-xs font-semibold text-on-surface-variant">Terima kasih telah memakai web kami💜</p>
+      <span class="text-[11px] text-on-surface-variant/75">BagiRata — Patungan Tanpa Ribet</span>
+    </footer>
+
     <textarea id="clipboard-source" style="position: absolute; left: -9999px" readonly>
 Tagihan: Patungan
 Total: {{ display_totals.total }} (Dibayar {{ payer_name }})

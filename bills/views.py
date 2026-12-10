@@ -1,4 +1,5 @@
-from django.shortcuts import render
+from django.http import QueryDict
+from django.shortcuts import redirect, render
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
@@ -44,10 +45,19 @@ def format_money(amount, currency):
     return f"{currency} {whole:,}.{fraction:0{places}d}"
 
 
-@require_POST
+@require_http_methods(["GET", "POST"])
 @never_cache
 def calculate(request):
-    draft = editor_from_post(request.POST)
+    if request.method == "POST":
+        request.session["last_calculate_post"] = request.POST.urlencode()
+        post_data = request.POST
+    else:
+        saved_post = request.session.get("last_calculate_post")
+        if not saved_post:
+            return redirect("bills:index")
+        post_data = QueryDict(saved_post)
+
+    draft = editor_from_post(post_data)
     bill = confirm_bill(draft)
     scan_form = draft.get("scan_form")
     if bill is None or (scan_form is not None and not scan_form.is_valid()):
@@ -127,6 +137,8 @@ def calculate(request):
             "result_transfers": transfers,
         },
     )
+
+
 @require_POST
 @never_cache
 def invoice(request):
