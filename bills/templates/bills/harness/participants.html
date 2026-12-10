@@ -88,7 +88,7 @@
 
   <main class="flex-1 w-full max-w-md mx-auto pt-20 pb-12 px-4 flex flex-col gap-6">
     <div>
-      <h1 class="text-2xl font-bold text-on-surface tracking-tight">Siapa saja yang ikut?</h1>
+      <h1 class="text-2xl font-bold text-on-surface tracking-tight">Siapa saja yang ikut patungan?</h1>
       <p class="text-sm text-on-surface-variant mt-1">Masukkan 2 sampai 12 nama peserta sebelum mengisi daftar menu tagihan.</p>
     </div>
 
@@ -99,9 +99,9 @@
         <div class="flex items-center justify-between gap-2">
           <div>
             <span class="text-base font-bold text-on-surface block">Daftar Peserta</span>
-            <p class="text-xs text-on-surface-variant">Setiap nama peserta harus berbeda (unik).</p>
+            <p class="text-xs text-on-surface-variant">Setiap nama peserta harus berbeda.</p>
           </div>
-          <span class="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-[11px] font-bold shrink-0">Min 2 • Maks 12</span>
+          <span class="px-3 py-1 rounded-full bg-primary-fixed text-on-primary-fixed text-[11px] font-bold shrink-0">Min 2 | Maks 12</span>
         </div>
 
         {{ participants.management_form }}
@@ -111,7 +111,7 @@
           {% for form in participants %}
           <div class="p-3 rounded-xl bg-surface-container-low/60 border border-outline-variant/30 flex flex-col gap-2" data-row>
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-primary">Peserta #<span data-row-num>{{ forloop.counter }}</span></span>
+              <span class="text-xs font-bold text-primary">Peserta ke-<span data-row-num>{{ forloop.counter }}</span></span>
               <button type="button" class="text-xs font-bold text-error hover:underline disabled:opacity-35" data-remove>Hapus</button>
             </div>
             {{ form.id }}
