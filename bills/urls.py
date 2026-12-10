@@ -11,4 +11,5 @@ urlpatterns = [
     path("scan/", scan, name="scan"),
     path("calculate/", views.calculate, name="calculate"),
     path("edit/", views.edit, name="edit"),
+    path("invoice/", views.invoice, name="invoice"),
 ]

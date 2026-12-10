@@ -1,0 +1,166 @@
+{% load static %}<!doctype html>
+<html class="light" lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Kuitansi Tagihan — BagiRata</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            'on-surface-variant': '#494552',
+            'on-primary': '#ffffff',
+            'surface-container-high': '#e9e6fb',
+            'on-primary-fixed': '#24005a',
+            'on-primary-fixed-variant': '#533098',
+            'secondary-container': '#e5eb3e',
+            'on-surface': '#1a1a29',
+            'surface-container-low': '#f5f2ff',
+            'surface-container-lowest': '#ffffff',
+            'surface': '#fcf8ff',
+            'primary': '#6947af',
+            'outline-variant': '#cbc3d4'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; vertical-align: middle; }
+    html.dark body, html.dark .bg-surface { background-color: #0f172a !important; color: #f8fafc !important; }
+    html.dark header { background-color: rgba(15, 23, 42, 0.88) !important; border-bottom: 1px solid #1e293b; }
+    html.dark .bg-surface-container-lowest { background-color: #1e293b !important; }
+    html.dark .bg-surface-container-low { background-color: #0f172a !important; }
+    html.dark .bg-surface-container-high { background-color: #334155 !important; }
+    html.dark .text-on-surface { color: #f8fafc !important; }
+    html.dark .text-on-surface-variant { color: #94a3b8 !important; }
+    html.dark .text-primary { color: #c4b5fd !important; }
+    html.dark .border-outline-variant\/30 { border-color: #334155 !important; }
+    html.dark .bg-secondary-container, html.dark .bg-secondary-container * { color: #1c1d00 !important; }
+  </style>
+  <script>
+    try {
+      if (localStorage.getItem('bagirata-theme') === 'dark') {
+        document.documentElement.classList.remove('light');
+        document.documentElement.classList.add('dark');
+      }
+    } catch (e) {}
+  </script>
+</head>
+<body class="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+
+  <header class="fixed top-0 w-full z-50 bg-surface/85 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.03)]">
+    <div class="max-w-md mx-auto h-16 px-4 flex items-center justify-between">
+      <button type="button" onclick="history.back()" class="inline-flex items-center gap-2 text-sm font-bold text-on-surface hover:text-primary transition-colors">
+        <span class="material-symbols-outlined text-[20px]">arrow_back</span>
+        <span>Rincian Tagihan</span>
+      </button>
+      <span class="px-2.5 py-1 rounded-full bg-secondary-container text-on-surface text-[11px] font-bold">Kuitansi Personal</span>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-md mx-auto pt-20 pb-14 px-4 flex flex-col gap-5">
+    <!-- Kartu Kuitansi Utama -->
+    <section class="bg-surface-container-lowest rounded-2xl shadow-md border border-outline-variant/30 overflow-hidden">
+      <div class="p-5 flex flex-col gap-4">
+        <div class="text-center flex flex-col items-center gap-1.5 pt-1">
+          <span class="px-3 py-1 rounded-full bg-secondary-container text-on-surface text-[10px] font-extrabold uppercase tracking-wider">Splitbill Personal</span>
+          <h1 class="text-xl font-extrabold text-on-surface tracking-tight">INVOICE TAGIHAN MAKAN</h1>
+          <p class="text-xs text-on-surface-variant">{{ event_name }}</p>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-surface-container-low flex items-center justify-between">
+          <div>
+            <p class="text-[11px] text-on-surface-variant font-medium">Penerima Tagihan</p>
+            <p class="text-base font-bold text-on-surface">{{ person_name }}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-red-100 text-red-700 text-[10px] font-extrabold uppercase">Belum Bayar</span>
+        </div>
+
+        {% if bank_name or account_number %}
+        <div class="p-3.5 rounded-xl border border-outline-variant/30 flex items-center justify-between gap-2">
+          <div>
+            <p class="text-[11px] text-on-surface-variant font-medium">Tujuan Transfer ({{ bank_name|default:"Bank" }})</p>
+            <p class="text-lg font-extrabold text-on-surface tracking-wide tabular-nums" id="rek-number">{{ account_number|default:"-" }}</p>
+            <p class="text-xs text-on-surface-variant">a.n. {{ account_holder|default:payer_name }}</p>
+          </div>
+          <button type="button" id="copy-rek-btn" class="px-3 py-2 rounded-xl bg-surface-container-high text-on-surface text-xs font-bold hover:brightness-95 active:scale-95 transition-all shrink-0">
+            Salin Rekening
+          </button>
+        </div>
+        {% endif %}
+
+        <div class="border-t border-dashed border-outline-variant/60 my-1"></div>
+
+        <!-- Rincian Menu -->
+        <div class="flex flex-col gap-2">
+          <p class="text-xs font-extrabold uppercase tracking-wider text-on-surface-variant">Rincian Pesanan {{ person_name }}</p>
+          <div id="invoice-items-list" class="flex flex-col gap-1.5 text-sm"></div>
+        </div>
+
+        <!-- Ringkasan Pajak & Diskon -->
+        <div class="flex flex-col gap-1.5 pt-2 border-t border-outline-variant/30 text-xs text-on-surface-variant tabular-nums">
+          <div class="flex justify-between"><span>Subtotal Pesanan</span><span class="font-semibold text-on-surface">{{ item_subtotal }}</span></div>
+          <div class="flex justify-between"><span>Pajak (Proporsional)</span><span class="font-semibold text-on-surface">+{{ tax_share }}</span></div>
+          <div class="flex justify-between"><span>Layanan (Proporsional)</span><span class="font-semibold text-on-surface">+{{ service_share }}</span></div>
+          <div class="flex justify-between"><span>Diskon Promo</span><span class="font-semibold text-emerald-600">-{{ discount_share }}</span></div>
+        </div>
+
+        <!-- Kotak Total Harus Ditransfer -->
+        <div class="p-4 rounded-xl bg-secondary-container/40 border border-secondary-container flex flex-col gap-1">
+          <span class="text-[11px] font-extrabold uppercase tracking-wider text-on-surface-variant">Total Harus Ditransfer</span>
+          <span class="text-3xl font-extrabold text-on-surface tabular-nums">{{ final_share }}</span>
+          <span class="text-[11px] text-on-surface-variant">*Sudah termasuk pajak, layanan & diskon proporsional</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Area Draft WhatsApp -->
+    <section class="bg-surface-container-lowest p-4 rounded-2xl shadow-sm border border-outline-variant/30 flex flex-col gap-3">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold text-on-surface">Draft Chat WhatsApp {{ person_name }}</span>
+        <span class="text-[11px] text-on-surface-variant">Otomatis Siap Kirim</span>
+      </div>
+      <textarea id="wa-draft-text" rows="4" class="w-full rounded-xl bg-surface-container-low border-outline-variant/30 text-xs text-on-surface leading-relaxed p-3">Halo {{ person_name }}! Ini rincian tagihan {{ event_name }} ya: {{ final_share }}.{% if account_number %} Boleh transfer ke {{ bank_name }} {{ account_number }} a.n. {{ account_holder|default:payer_name }}.{% endif %} Makasih banyak yaa!</textarea>
+
+      <button type="button" id="share-wa-btn" class="w-full h-12 rounded-full bg-secondary-container text-on-surface text-sm font-extrabold flex items-center justify-center gap-2 shadow-md hover:brightness-95 active:scale-95 transition-all">
+        <span class="material-symbols-outlined text-[20px]">send</span>
+        <span>Kirim Pesan WhatsApp ke {{ person_name }}</span>
+      </button>
+    </section>
+  </main>
+
+  <textarea id="raw-items-data" class="hidden">{{ items_raw }}</textarea>
+
+  <script>
+    // Render daftar item pesanan
+    (() => {
+      const raw = document.getElementById('raw-items-data')?.value.trim();
+      const list = document.getElementById('invoice-items-list');
+      if (!raw || !list) return;
+      raw.split('\n').forEach(line => {
+        const [name, price] = line.split('||');
+        if (!name) return;
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between';
+        row.innerHTML = `<span class="text-on-surface font-medium">${name}</span><span class="font-bold text-on-surface tabular-nums">${price || ''}</span>`;
+        list.appendChild(row);
+      });
+    })();
+
+    // Tombol Kirim ke WhatsApp
+    document.getElementById('share-wa-btn')?.addEventListener('click', () => {
+      const text = document.getElementById('wa-draft-text').value.trim();
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
+    });
+  </script>
+</body>
+</html>

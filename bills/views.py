@@ -127,3 +127,21 @@ def calculate(request):
             "result_transfers": transfers,
         },
     )
+@require_POST
+@never_cache
+def invoice(request):
+    context = {
+        "event_name": request.POST.get("event_name", "Makan Bareng"),
+        "person_name": request.POST.get("person_name", ""),
+        "payer_name": request.POST.get("payer_name", ""),
+        "bank_name": request.POST.get("bank_name", ""),
+        "account_number": request.POST.get("account_number", ""),
+        "account_holder": request.POST.get("account_holder", ""),
+        "item_subtotal": request.POST.get("item_subtotal", "Rp0"),
+        "tax_share": request.POST.get("tax_share", "Rp0"),
+        "service_share": request.POST.get("service_share", "Rp0"),
+        "discount_share": request.POST.get("discount_share", "Rp0"),
+        "final_share": request.POST.get("final_share", "Rp0"),
+        "items_raw": request.POST.get("items_raw", ""),
+    }
+    return render(request, "bills/harness/invoice.html", context)
