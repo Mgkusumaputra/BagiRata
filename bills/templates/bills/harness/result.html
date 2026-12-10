@@ -89,17 +89,33 @@
       </div>
     </section>
 
+    <!-- Kartu Input Info Acara & Rekening Pembayar -->
     <section class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-3">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-lg font-bold text-on-surface">Rincian Transfer</h2>
-          <p class="text-xs text-on-surface-variant">Siapa transfer berapa ke {{ payer_name }}.</p>
-        </div>
-        <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-secondary-container text-on-surface text-xs font-bold hover:brightness-105 active:scale-95 transition-all shrink-0" id="copy-summary-btn">
-          <span class="material-symbols-outlined text-[16px]">content_copy</span>
-          <span>Salin Rincian</span>
-        </button>
+      <div>
+        <h2 class="text-base font-bold text-on-surface">Info Acara & Rekening Pembayar</h2>
+        <p class="text-xs text-on-surface-variant">Opsional — otomatis masuk ke kuitansi & pesan WhatsApp.</p>
       </div>
+      <div class="grid grid-cols-1 gap-2.5">
+        <div>
+          <label for="input-event-name" class="block text-[11px] font-bold text-on-surface-variant mb-1">Nama Acara / Tempat</label>
+          <input type="text" id="input-event-name" placeholder="Contoh: Makan Malam di Warung Tegal" class="w-full rounded-xl bg-surface-container-low border-outline-variant/30 text-sm text-on-surface px-3 py-2">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label for="input-bank-name" class="block text-[11px] font-bold text-on-surface-variant mb-1">Bank / E-Wallet</label>
+            <input type="text" id="input-bank-name" placeholder="BCA / GoPay / SeaBank" class="w-full rounded-xl bg-surface-container-low border-outline-variant/30 text-sm text-on-surface px-3 py-2">
+          </div>
+          <div>
+            <label for="input-account-number" class="block text-[11px] font-bold text-on-surface-variant mb-1">Nomor Rekening / HP</label>
+            <input type="text" id="input-account-number" placeholder="8271928391" class="w-full rounded-xl bg-surface-container-low border-outline-variant/30 text-sm text-on-surface px-3 py-2 tabular-nums">
+          </div>
+        </div>
+        <div>
+          <label for="input-account-holder" class="block text-[11px] font-bold text-on-surface-variant mb-1">Atas Nama (a.n.)</label>
+          <input type="text" id="input-account-holder" value="{{ payer_name }}" placeholder="Nama pemilik rekening" class="w-full rounded-xl bg-surface-container-low border-outline-variant/30 text-sm text-on-surface px-3 py-2">
+        </div>
+      </div>
+    </section>
 
       {% if result_transfers %}
         <div class="flex flex-col gap-2">
@@ -206,6 +222,24 @@ Rincian Per Orang:
         sync();
       });
       sync();
+    })();
+    // Simpan & muat otomatis info acara dan rekening pembayar
+    (() => {
+      const fields = [
+        { id: 'input-event-name', key: 'bagirata-event-name' },
+        { id: 'input-bank-name', key: 'bagirata-bank-name' },
+        { id: 'input-account-number', key: 'bagirata-account-number' },
+        { id: 'input-account-holder', key: 'bagirata-account-holder' },
+      ];
+      fields.forEach(({ id, key }) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const saved = localStorage.getItem(key);
+        if (saved && id !== 'input-account-holder') el.value = saved;
+        el.addEventListener('input', () => {
+          try { localStorage.setItem(key, el.value); } catch (e) {}
+        });
+      });
     })();
   </script>
 </body>
