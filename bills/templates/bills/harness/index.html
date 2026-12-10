@@ -167,7 +167,7 @@
           </div>
           <div>
             <strong class="text-sm font-bold text-on-surface block">4. Hasil Siap Bagikan</strong>
-            <p class="text-xs text-on-surface-variant">Ringkasan transfer lengkap tinggal salin ke grup WhatsApp.</p>
+            <p class="text-xs text-on-surface-variant">Ringkasan transfer lengkap tinggal forward ke grup WhatsApp.</p>
           </div>
         </div>
       </div>
@@ -188,6 +188,15 @@
       });
       sync();
     })();
+
+    // Reset info acara & rekening setiap kali kembali ke halaman awal / mulai tagihan baru
+    try {
+      localStorage.removeItem('bagirata-event-name');
+      localStorage.removeItem('bagirata-bank-name');
+      localStorage.removeItem('bagirata-account-number');
+      localStorage.removeItem('bagirata-account-holder');
+    } catch (e) {}
+
   </script>
 </body>
 </html>
