@@ -116,7 +116,23 @@
         </div>
       </div>
     </section>
-
+    <section class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col gap-3">
+      <div class="flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-lg font-bold text-on-surface">Rincian Transfer</h2>
+          <p class="text-xs text-on-surface-variant">Siapa transfer berapa ke {{ payer_name }}.</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-surface-container-high text-on-surface text-xs font-bold hover:brightness-95 active:scale-95 transition-all" id="copy-summary-btn">
+            <span class="material-symbols-outlined text-[15px]">content_copy</span>
+            <span>Salin</span>
+          </button>
+          <button type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-secondary-container text-on-surface text-xs font-bold hover:brightness-95 active:scale-95 transition-all" id="share-group-wa-btn">
+            <span class="material-symbols-outlined text-[15px]">send</span>
+            <span>Share WA</span>
+          </button>
+        </div>
+      </div>
       {% if result_transfers %}
         <div class="flex flex-col gap-2">
           {% for t in result_transfers %}
@@ -275,6 +291,24 @@ Rincian Per Orang:
         if (accHolderVal) form.querySelector('.sync-account-holder').value = accHolderVal;
       });
     });
+    // Share Ringkasan Grup ke WhatsApp (termasuk nama acara & rekening)
+ document.getElementById('share-group-wa-btn')?.addEventListener('click', () => {
+   const baseText = document.getElementById('clipboard-source').value.trim();
+   const eventVal = document.getElementById('input-event-name')?.value.trim();
+   const bankVal = document.getElementById('input-bank-name')?.value.trim();
+   const accNumVal = document.getElementById('input-account-number')?.value.trim();
+   const accHolderVal = document.getElementById('input-account-holder')?.value.trim();
+
+   let finalMsg = eventVal
+     ? baseText.replace('Tagihan: Patungan', `Tagihan: ${eventVal}`)
+     : baseText;
+
+   if (accNumVal) {
+     finalMsg += `\n\nTujuan Transfer:\n${bankVal || 'Bank'} ${accNumVal} (a.n. ${accHolderVal || '{{ payer_name }}'})`;
+   }
+
+   window.open('https://wa.me/?text=' + encodeURIComponent(finalMsg), '_blank');
+ });
   </script>
 </body>
 </html>

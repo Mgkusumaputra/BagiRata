@@ -161,6 +161,19 @@
       const text = document.getElementById('wa-draft-text').value.trim();
       window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank');
     });
+    // Tombol Salin Nomor Rekening
+ document.getElementById('copy-rek-btn')?.addEventListener('click', async function () {
+   const rek = document.getElementById('rek-number')?.textContent.trim();
+   if (!rek || rek === '-') return;
+   try {
+     await navigator.clipboard.writeText(rek);
+     const orig = this.textContent;
+     this.textContent = 'Tersalin!';
+     setTimeout(() => { this.textContent = orig; }, 2000);
+   } catch (err) {
+     alert('Nomor rekening: ' + rek);
+   }
+ });
   </script>
 </body>
 </html>
